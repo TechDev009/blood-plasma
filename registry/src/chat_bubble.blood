@@ -1,0 +1,13 @@
+/// @component chat_bubble | Data display | One message, mine or theirs.
+/// @needs theme core
+namespace plasma
+
+pub fn chat_bubble<Msg>(mut v: ui.View<Msg>, key: str, text: str, mine: bool, t: Theme) {
+    v.row(key, ui.Box { justify: if mine { .End } else { .Start } }) { mut v =>
+        let st = v.style(ui.Style { bg: .Some(if mine { t.primary } else { t.muted }), radius: 14.0, pad: ui.Insets.xy(12.0, 7.0) })
+        v.row("bubble", ui.Box { w: .Hug, style: st }) { mut v =>
+            let ts = ink(mut v, 13.0, ui.FACE_REGULAR, if mine { t.primary_fg } else { t.fg })
+            v.text("t", text, ts)
+        }
+    }
+}

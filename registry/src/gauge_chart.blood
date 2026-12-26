@@ -1,0 +1,27 @@
+/// @component gauge_chart | Charts | Half-circle meter with threshold colors.
+/// @needs theme core chart_core
+namespace plasma
+
+pub fn gauge_chart<Msg>(mut v: ui.View<Msg>, key: str, value: f32, max: f32, label: str, size: f32, t: Theme) {
+    let share = if max > 0.0 { value / max } else { 0.0 }
+    let at = if share < 0.0 { 0.0 } else if share > 1.0 { 1.0 } else { share }
+    let color = if at < 0.6 { t.success } else if at < 0.85 { t.warning } else { t.destructive }
+    let track = t.muted
+    let needle = t.fg
+    let height = size * 0.6
+    v.col(key, ui.Box { w: .Fixed { pt: size }, align: .Center, gap: 2.0 }) { mut v =>
+        v.canvas("dial", ui.Size { w: size, h: height }) { ctx, _time =>
+            let c = ui.canvas.Pt.new(size * 0.5, size * 0.52)
+            let width = size * 0.09
+            let r = size * 0.5 - width
+            let pi: f32 = 3.1415927
+            ctx.arc(c, r, pi, TURN, line_style(width, track))
+            if at > 0.0 { ctx.arc(c, r, pi, pi + pi * at, line_style(width, color)) }
+            let angle = pi + pi * at
+            ctx.line(c, ui.canvas.Pt.new(c.x + (r - width) * std.f32.cos(angle), c.y + (r - width) * std.f32.sin(angle)), line_style(3.0, needle))
+            dot(mut ctx, c, 10.0, needle)
+        }
+        heading(mut v, "value", number_text(value), t)
+        muted(mut v, "label", label, t)
+    }
+}

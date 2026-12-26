@@ -1,0 +1,18 @@
+/// @component card | Layout | Bordered container with a title and description.
+/// @needs theme core
+namespace plasma
+
+/// An empty `title` leaves the header out.
+@inline
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, description: str, width: ui.Sizing, t: Theme, content: |mut ui.View<Msg>| -> ()) {
+    let st = surface(mut v, t, 18.0)
+    v.col(key, ui.Box { w: width, gap: 10.0, style: st }) { mut v =>
+        if !title.is_empty() {
+            v.col("header", ui.Box { gap: 4.0 }) { mut v =>
+                strong(mut v, "title", title, t)
+                if !description.is_empty() { muted(mut v, "description", description, t) }
+            }
+        }
+        content(mut v)
+    }
+}

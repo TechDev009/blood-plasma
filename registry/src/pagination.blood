@@ -1,0 +1,20 @@
+/// @component pagination | Navigation | Previous, page numbers and next.
+/// @needs theme core icon button icon_button
+namespace plasma
+
+/// `page` is zero-based.
+pub fn pagination<Msg>(mut v: ui.View<Msg>, key: str, page: u64, pages: u64, t: Theme, on_page: |u64| -> Msg) {
+    if pages == 0 { return }
+    v.row(key, ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+        icon_button(mut v, "prev", "chevron-left", t, .Ghost, on_page(if page > 0 { page - 1 } else { 0 }))
+        let first = if page > 2 { page - 2 } else { 0 }
+        for i in 0..5u64 {
+            let n = first + i
+            if n >= pages { break }
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                button(mut v, "n", "${n + 1}", t, if n == page { .Outline } else { .Ghost }, .Sm, on_page(n))
+            }
+        }
+        icon_button(mut v, "next", "chevron-right", t, .Ghost, on_page(if page + 1 < pages { page + 1 } else { page }))
+    }
+}

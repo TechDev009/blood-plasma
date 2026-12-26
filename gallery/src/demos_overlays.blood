@@ -1,0 +1,157 @@
+namespace gallery
+
+pub fn demo_dialog(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button(mut v, "o", "Edit profile", t, .Outline, .Md, Msg.Flip(c)) }
+    if s.flags[c] != 0 {
+        plasma.dialog(mut v, "d", "Edit profile", "Changes are saved when you press Save.", t, Msg.Flip(c)) { mut v =>
+            plasma.input(mut v, "n", "Name", s.texts[c], 378.0, t, { move x => Msg.Text(c, x) })
+            plasma.button(mut v, "save", "Save", t, .Primary, .Md, Msg.Flip(c))
+        }
+    }
+}
+
+pub fn demo_alert_dialog(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button(mut v, "o", "Delete project", t, .Destructive, .Md, Msg.Flip(c)) }
+    if s.flags[c] != 0 {
+        plasma.alert_dialog(mut v, "d", "Are you sure?", "This permanently deletes the project.", "Delete", t, Msg.Flip(c), Msg.Flip(c))
+    }
+}
+
+pub fn demo_sheet(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button(mut v, "o", "Open sheet", t, .Outline, .Md, Msg.Flip(c)) }
+    if s.flags[c] != 0 {
+        plasma.sheet(mut v, "d", "Settings", t, Msg.Flip(c)) { mut v =>
+            plasma.muted(mut v, "m", "Slide-over panel for secondary tasks.", t)
+        }
+    }
+}
+
+pub fn demo_drawer(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button(mut v, "o", "Open drawer", t, .Outline, .Md, Msg.Flip(c)) }
+    if s.flags[c] != 0 {
+        plasma.drawer(mut v, "d", "Share", t, Msg.Flip(c)) { mut v =>
+            plasma.muted(mut v, "m", "Bottom panel with a grab handle.", t)
+        }
+    }
+}
+
+pub fn demo_popover(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 200.0 } }) { mut v =>
+        plasma.popover(mut v, "p", "Dimensions", s.flags[c] != 0, 260.0, t, Msg.Flip(c)) { mut v =>
+            plasma.strong(mut v, "t", "Dimensions", t)
+            plasma.muted(mut v, "m", "Set the size of the layer.", t)
+        }
+    }
+}
+
+pub fn demo_tooltip(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 80.0 } }) { mut v =>
+        plasma.tooltip(mut v, "p", "Add to library", t) { mut v => plasma.icon_button(mut v, "b", "plus", t, .Outline, Msg.Noop) }
+    }
+}
+
+pub fn demo_hover_card(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 160.0 } }) { mut v =>
+        plasma.hover_card(mut v, "h", t,
+            { mut v => plasma.button(mut v, "b", "@blood", t, .Link, .Md, Msg.Noop) },
+            { mut v =>
+                plasma.strong(mut v, "n", "Blood", t)
+                plasma.muted(mut v, "m", "A systems language by Anomaly.", t)
+            })
+    }
+}
+
+pub fn demo_dropdown_menu(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 160.0 } }) { mut v =>
+        plasma.dropdown_menu(mut v, "m", "Options", ["Profile", "Billing", "Log out"], s.flags[c] != 0, t, Msg.Flip(c), { _ => Msg.Flip(c) })
+    }
+}
+
+pub fn demo_context_menu(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 220.0 } }) { mut v =>
+        plasma.context_menu(mut v, "m", ["Back", "Reload", "Inspect"], s.flags[c] != 0, t, Msg.Flip(c), { _ => Msg.Flip(c) }) { mut v =>
+            plasma.alert(mut v, "a", "Click this area", "The menu opens below it.", .Neutral, t)
+        }
+    }
+}
+
+pub fn demo_command(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button_with_icon(mut v, "o", "command", "Open command palette", t, .Outline, Msg.Flip(c)) }
+    if s.flags[c] != 0 {
+        plasma.command(mut v, "k", ["New file", "Open project", "Toggle theme", "Run tests"], s.texts[c], t, Msg.Flip(c), { move x => Msg.Text(c, x) }, { _ => Msg.Flip(c) })
+    }
+}
+
+pub fn demo_toast(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.button(mut v, "o", "Show toast", t, .Outline, .Md, Msg.Set(c, s.picks[c] + 1)) }
+    let messages: Vec<str> = []
+    for i in 0..(if s.picks[c] > 3 { 3 } else { s.picks[c] }) { messages.push("Event ${s.picks[c] - i} has been created") }
+    plasma.toaster(mut v, "t", messages, .Success, t, { _ => Msg.Set(c, 0) })
+}
+
+pub fn demo_alert(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 420.0 }, gap: 10.0 }) { mut v =>
+        plasma.alert(mut v, "a", "Heads up", "You can add components with the CLI.", .Info, t)
+        plasma.alert(mut v, "b", "Payment failed", "Check your card details and try again.", .Danger, t)
+        plasma.alert(mut v, "d", "Deployed", "Version 0.1.0 is live.", .Success, t)
+    }
+}
+
+pub fn demo_banner(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 480.0 } }) { mut v =>
+        plasma.banner(mut v, "b", "sparkles", "Plasma charts are here.", "Explore", t, Msg.Noop)
+    }
+}
+
+pub fn demo_callout(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.callout(mut v, "a", "Blood is pre-alpha; pin your toolchain.", .Warning, t) }
+}
+
+pub fn demo_progress(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+        plasma.progress(mut v, "p", s.xs[c], 280.0, t.primary, t)
+        plasma.slider(mut v, "s", s.xs[c], 280.0, t, { x => Msg.Float(c, x) })
+    }
+}
+
+pub fn demo_circular_progress(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 20.0 }) { mut v =>
+        plasma.circular_progress(mut v, "a", 0.25, 64.0, t)
+        plasma.circular_progress(mut v, "b", 0.68, 64.0, t)
+        plasma.circular_progress(mut v, "d", 0.92, 64.0, t)
+    }
+}
+
+pub fn demo_spinner(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 20.0, align: .Center }) { mut v =>
+        plasma.spinner(mut v, "a", 18.0, t.muted_fg)
+        plasma.spinner(mut v, "b", 32.0, t.primary)
+    }
+}
+
+pub fn demo_loading_dots(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.loading_dots(mut v, "d", t.fg) }
+}
+
+pub fn demo_skeleton(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 12.0, align: .Center }) { mut v =>
+        plasma.skeleton(mut v, "a", 44.0, 44.0, 22.0, t)
+        v.col("l", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+            plasma.skeleton(mut v, "b", 220.0, 14.0, 6.0, t)
+            plasma.skeleton(mut v, "d", 160.0, 14.0, 6.0, t)
+        }
+    }
+}
+
+pub fn demo_empty(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 360.0 } }) { mut v =>
+        plasma.empty(mut v, "e", "inbox", "No messages", "New messages show up here.", "Compose", t, Msg.Noop)
+    }
+}
+
+pub fn demo_notification_center(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 200.0 } }) { mut v =>
+        let unread = if s.picks[c] >= 2 { 0 } else { 2 - s.picks[c] }
+        plasma.notification_center(mut v, "n", ["Build passed", "Review requested", "Deploy finished"], unread, s.flags[c] != 0, t, Msg.Flip(c), { _ => Msg.Set(c, s.picks[c] + 1) })
+    }
+}

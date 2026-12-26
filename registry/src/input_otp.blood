@@ -1,0 +1,19 @@
+/// @component input_otp | Forms | One-time code shown as separate cells.
+/// @needs theme core input
+namespace plasma
+
+/// Type into the field below the cells; only digits up to `length` are kept by the caller.
+pub fn input_otp<Msg>(mut v: ui.View<Msg>, key: str, code: str, length: u64, t: Theme, send: |move str| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        v.row("cells", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            for i in 0..length {
+                let filled = i < code.len()
+                let st = v.style(ui.Style { border: .Some(if i == code.len() { t.primary } else { t.input }), border_w: 1.0, radius: t.radius })
+                v.row_ix(i, ui.Box { w: .Fixed { pt: 36.0 }, h: .Fixed { pt: 42.0 }, align: .Center, justify: .Center, style: st }) { mut v =>
+                    if filled { heading(mut v, "d", code[i..i + 1], t) }
+                }
+            }
+        }
+        input(mut v, "entry", "One-time code", code, 246.0, t, send)
+    }
+}

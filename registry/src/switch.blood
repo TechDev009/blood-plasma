@@ -1,0 +1,14 @@
+/// @component switch | Forms | On or off switch with a label.
+/// @needs theme core
+namespace plasma
+
+pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, text: str, on: bool, t: Theme, move msg: Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        let track = v.style(ui.Style { bg: .Some(if on { t.primary } else { t.input }), radius: 10.0, pad: ui.Insets.all(2.0), animate: true })
+        v.row("track", ui.Box { w: .Fixed { pt: 36.0 }, h: .Fixed { pt: 20.0 }, justify: if on { .End } else { .Start }, align: .Center, style: track }) { mut v =>
+            swatch(mut v, "thumb", 16.0, if on { t.primary_fg } else { t.bg })
+        }
+        if !text.is_empty() { body(mut v, "text", text, t) }
+    }
+    v.on_click(move msg)
+}

@@ -1,0 +1,27 @@
+/// @component candlestick_chart | Charts | Open, high, low and close per period.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `ohlc` holds open, high, low, close for each label.
+pub fn candlestick_chart<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], ohlc: [f32], width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || ohlc.len() < n * 4 { return }
+    let max = nice_max(peak(ohlc))
+    let tips: Vec<str> = []
+    for i in 0..n { tips.push("${labels[i]}  O ${number_text(ohlc[i * 4])}  H ${number_text(ohlc[i * 4 + 1])}  L ${number_text(ohlc[i * 4 + 2])}  C ${number_text(ohlc[i * 4 + 3])}") }
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        let scale = (height - 2.0) / max
+        for i in 0..n {
+            let open = ohlc[i * 4]
+            let close = ohlc[i * 4 + 3]
+            let color = if close >= open { t.success } else { t.destructive }
+            let x = step * (i.to_f32() + 0.5)
+            ctx.line(ui.canvas.Pt.new(x, height - ohlc[i * 4 + 1] * scale), ui.canvas.Pt.new(x, height - ohlc[i * 4 + 2] * scale), block_style(1.5, color))
+            let top = if close >= open { close } else { open }
+            let bottom = if close >= open { open } else { close }
+            let body_h = (top - bottom) * scale
+            fill_rect(mut ctx, x - step * 0.3, height - top * scale, step * 0.6, if body_h > 1.0 { body_h } else { 1.0 }, color)
+        }
+    }
+}

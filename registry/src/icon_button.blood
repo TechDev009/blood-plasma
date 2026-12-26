@@ -1,0 +1,12 @@
+/// @component icon_button | Actions | Square button holding a single icon.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: Theme, variant: Variant, move msg: Msg) {
+    let (_, fg, _) = variant_colors(t, variant)
+    let st = button_style(mut v, t, variant, .Md)
+    v.row(key, ui.Box { w: .Fixed { pt: 34.0 }, h: .Fixed { pt: 34.0 }, align: .Center, justify: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 16.0, fg)
+    }
+    v.on_click(move msg)
+}

@@ -1,0 +1,46 @@
+/// @component radar_chart | Charts | Several axes around a center, one polygon per series.
+/// @needs theme core chart_core
+namespace plasma
+
+priv fn spoke(c: ui.canvas.Pt, r: f32, i: u64, n: u64) -> ui.canvas.Pt {
+    let a = TURN * i.to_f32() / n.to_f32() - 1.5707964
+    ui.canvas.Pt.new(c.x + r * std.f32.cos(a), c.y + r * std.f32.sin(a))
+}
+
+/// `values` holds `series` rows of `axes.len()` points each.
+pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, axes: [str], values: [f32], series: u64, names: [str], size: f32, t: Theme) {
+    let n = axes.len()
+    if n < 3 || series == 0 || values.len() < n * series { return }
+    let max = nice_max(peak(values))
+    let web = t.border
+    v.col(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        v.canvas("radar", ui.Size { w: size, h: size }) { ctx, _time =>
+            let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+            let outer = size * 0.5 - 6.0
+            for i in 0..n {
+                ctx.line(c, spoke(c, outer, i, n), block_style(1.0, web))
+                for k in 1..5u64 {
+                    let r = outer * k.to_f32() / 4.0
+                    ctx.line(spoke(c, r, i, n), spoke(c, r, (i + 1) % n, n), block_style(1.0, web))
+                }
+            }
+            for s in 0..series {
+                let color = t.series(s)
+                for i in 0..n {
+                    let j = (i + 1) % n
+                    let a = spoke(c, outer * values[s * n + i] / max, i, n)
+                    let b = spoke(c, outer * values[s * n + j] / max, j, n)
+                    ctx.line(a, b, line_style(2.0, color))
+                    dot(mut ctx, a, 6.0, color)
+                }
+            }
+        }
+        let axis_list = ""
+        for i in 0..n {
+            if i > 0 { axis_list.push("  ·  ") }
+            axis_list.push(axes[i])
+        }
+        muted(mut v, "axes", "Clockwise from top: ${axis_list}", t)
+        legend(mut v, "legend", names, t)
+    }
+}

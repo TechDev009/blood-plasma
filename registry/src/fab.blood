@@ -1,0 +1,18 @@
+/// @component fab | Actions | Round floating action button.
+/// @needs theme core icon
+namespace plasma
+
+pub fn fab<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: Theme, move msg: Msg) {
+    let st = v.style(ui.Style {
+        bg: .Some(t.primary)
+        hover_bg: .Some(ui.Color.over_srgb(t.primary, t.bg, 0.12))
+        radius: 24.0
+        shadow_blur: 16.0
+        shadow_dy: 6.0
+        shadow_alpha: 0.3
+    })
+    v.row(key, ui.Box { w: .Fixed { pt: 48.0 }, h: .Fixed { pt: 48.0 }, align: .Center, justify: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 22.0, t.primary_fg)
+    }
+    v.on_click(move msg)
+}

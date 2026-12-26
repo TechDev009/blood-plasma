@@ -1,0 +1,23 @@
+/// @component menubar | Navigation | Desktop-style menu strip.
+/// @needs theme core icon button dropdown_menu
+namespace plasma
+
+/// `open` is the open menu index, `titles.len()` for none. `items` holds `per` entries per menu.
+pub fn menubar<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], items: [str], per: u64, open: u64, t: Theme, on_open: |u64| -> Msg, on_pick: |u64| -> Msg) {
+    let st = surface(mut v, t, 3.0)
+    v.row(key, ui.Box { w: .Hug, gap: 2.0, style: st }) { mut v =>
+        for i in 0..titles.len() {
+            v.col_ix(i, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+                button(mut v, "t", titles[i], t, if i == open { .Secondary } else { .Ghost }, .Sm, on_open(if i == open { titles.len() } else { i }))
+                if i == open && (i + 1) * per <= items.len() {
+                    let list = floating(mut v, t, 4.0)
+                    v.col("menu", ui.Box { w: .Fixed { pt: 180.0 }, style: list }) { mut v =>
+                        for j in 0..per {
+                            v.row_ix(j, ui.Box {}) { mut v => menu_item(mut v, "i", items[i * per + j], "", t, on_pick(i * per + j)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

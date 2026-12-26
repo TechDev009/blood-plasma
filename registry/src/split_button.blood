@@ -1,0 +1,13 @@
+/// @component split_button | Actions | Primary action joined to a menu of alternatives.
+/// @needs theme core icon button icon_button dropdown_menu
+namespace plasma
+
+pub fn split_button<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label: str, options: [str], open: bool, t: Theme, move primary: Msg, move toggle_menu: Msg, on_pick: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        v.row("row", ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+            button(mut v, "main", label, t, .Primary, .Md, primary.clone())
+            icon_button(mut v, "more", "chevron-down", t, .Primary, toggle_menu.clone())
+        }
+        if open { menu_list(mut v, "menu", options, t, on_pick) }
+    }
+}

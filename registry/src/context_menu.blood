@@ -1,0 +1,13 @@
+/// @component context_menu | Overlays | Menu opened by right-click on desktop.
+/// @needs theme core icon button dropdown_menu
+namespace plasma
+
+/// Attach your own open logic to `target`; while `open`, the menu shows under it.
+@inline
+pub fn context_menu<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, options: [str], open: bool, t: Theme, move open_menu: Msg, on_pick: |u64| -> Msg, target: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        v.col("target", ui.Box { w: .Hug }) { mut v => target(mut v) }
+        v.on_click(open_menu.clone())
+        if open { menu_list(mut v, "menu", options, t, on_pick) }
+    }
+}

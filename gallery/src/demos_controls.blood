@@ -1,0 +1,247 @@
+namespace gallery
+
+// Each `demo_<component>` body is shown as that component's usage on the website.
+
+pub fn demo_button(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 12.0, align: .Center }) { mut v =>
+        v.row("variants", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+            plasma.button(mut v, "a", "Primary", t, .Primary, .Md, Msg.Set(c, s.picks[c] + 1))
+            plasma.button(mut v, "b", "Secondary", t, .Secondary, .Md, Msg.Noop)
+            plasma.button(mut v, "d", "Outline", t, .Outline, .Md, Msg.Noop)
+            plasma.button(mut v, "e", "Ghost", t, .Ghost, .Md, Msg.Noop)
+            plasma.button(mut v, "f", "Destructive", t, .Destructive, .Md, Msg.Noop)
+        }
+        v.row("sizes", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+            plasma.button(mut v, "s", "Small", t, .Outline, .Sm, Msg.Noop)
+            plasma.button(mut v, "l", "Large", t, .Outline, .Lg, Msg.Noop)
+            plasma.button_with_icon(mut v, "i", "rocket", "Deploy", t, .Primary, Msg.Noop)
+        }
+        plasma.muted(mut v, "count", "Primary pressed ${s.picks[c]} times", t)
+    }
+}
+
+pub fn demo_icon_button(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.icon_button(mut v, "a", "heart", t, .Outline, Msg.Noop)
+        plasma.icon_button(mut v, "b", "share", t, .Secondary, Msg.Noop)
+        plasma.icon_button(mut v, "d", "trash", t, .Destructive, Msg.Noop)
+    }
+}
+
+pub fn demo_button_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.button_group(mut v, "g", ["Copy", "Paste", "Duplicate"], t, { i => Msg.Set(c, i) })
+        plasma.muted(mut v, "n", "Last action: ${s.picks[c]}", t)
+    }
+}
+
+pub fn demo_toggle(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.toggle(mut v, "a", "bookmark", s.flags[c] != 0, t, Msg.Flip(c))
+    }
+}
+
+pub fn demo_toggle_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.toggle_group(mut v, "g", ["zap", "bell", "moon"], s.picks[c], t, { m => Msg.Set(c, m) })
+    }
+}
+
+pub fn demo_segmented_control(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.segmented_control(mut v, "g", ["Day", "Week", "Month"], s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_split_button(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.split_button(mut v, "b", "Merge", ["Squash and merge", "Rebase and merge"], s.flags[c] != 0, t, Msg.Noop, Msg.Flip(c), { _ => Msg.Flip(c) })
+    }
+}
+
+pub fn demo_fab(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.fab(mut v, "f", "plus", t, Msg.Noop) }
+}
+
+pub fn demo_copy_button(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.copy_button(mut v, "b", s.flags[c] != 0, t, Msg.Flip(c)) }
+}
+
+pub fn demo_speed_dial(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.speed_dial(mut v, "d", ["camera", "file-plus", "mic"], s.flags[c] != 0, t, Msg.Flip(c), { _ => Msg.Flip(c) })
+    }
+}
+
+pub fn demo_toolbar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.toolbar(mut v, "t", ["edit", "square", "circle", "triangle", "image"], s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.input(mut v, "i", "Email", s.texts[c], 280.0, t, { move x => Msg.Text(c, x) })
+        plasma.muted(mut v, "h", if s.texts[c].is_empty() { "Click and type" } else { s.texts[c] }, t)
+    }
+}
+
+pub fn demo_label(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.label(mut v, "l", "Project name", true, t) }
+}
+
+pub fn demo_form_field(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 300.0 } }) { mut v =>
+        let error = if !s.texts[c].is_empty() && !s.texts[c].contains("@") { "Enter a valid email address" } else { "" }
+        plasma.form_field(mut v, "f", "Email", "We only use it to sign you in.", error, true, t) { mut v =>
+            plasma.input(mut v, "i", "Email", s.texts[c], 300.0, t, { move x => Msg.Text(c, x) })
+        }
+    }
+}
+
+pub fn demo_input_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.input_group(mut v, "g", "globe", "Domain", s.texts[c], ".dev", 280.0, t, { move x => Msg.Text(c, x) })
+    }
+}
+
+pub fn demo_search_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.search_input(mut v, "s", s.texts[c], 280.0, t, { move x => Msg.Text(c, x) })
+    }
+}
+
+pub fn demo_password_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.password_input(mut v, "p", s.texts[c], s.flags[c] != 0, t, Msg.Flip(c), { move x => Msg.Text(c, x) })
+    }
+}
+
+pub fn demo_checkbox(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.checkbox(mut v, "a", "Accept terms and conditions", s.flags[c] != 0, t, Msg.Flip(c))
+    }
+}
+
+pub fn demo_checkbox_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.checkbox_group(mut v, "g", ["Email", "Push", "SMS"], s.picks[c], t, { m => Msg.Set(c, m) })
+    }
+}
+
+pub fn demo_radio_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.radio_group(mut v, "g", ["Comfortable", "Default", "Compact"], s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_switch(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.switch(mut v, "a", "Airplane mode", s.flags[c] != 0, t, Msg.Flip(c))
+    }
+}
+
+pub fn demo_slider(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        plasma.slider(mut v, "s", s.xs[c], 260.0, t, { x => Msg.Float(c, x) })
+        plasma.muted(mut v, "n", "${(s.xs[c] * 100.0).to_u64()}%", t)
+    }
+}
+
+pub fn demo_range_slider(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        plasma.range_slider(mut v, "s", s.xs[c], s.ys[c], 260.0, t, { a, b => Msg.Range(c, a, b) })
+        plasma.muted(mut v, "n", "${(s.xs[c] * 100.0).to_u64()} to ${(s.ys[c] * 100.0).to_u64()}", t)
+    }
+}
+
+pub fn demo_number_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.number_input(mut v, "n", s.picks[c].to_i64(), 0, 20, t, { x => Msg.Set(c, x.to_u64()) })
+    }
+}
+
+pub fn demo_input_otp(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.input_otp(mut v, "o", s.texts[c], 6, t, { move x => Msg.Text(c, x) })
+    }
+}
+
+pub fn demo_rating(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.rating(mut v, "r", s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_tag_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.tag_input(mut v, "g", s.tags, s.texts[c], t, { move x => Msg.Text(c, x) }, Msg.AddTag(c), { i => Msg.DropTag(i) })
+    }
+}
+
+pub fn demo_filter_chips(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.filter_chips(mut v, "f", ["Open", "Merged", "Draft", "Closed"], s.picks[c], t, { m => Msg.Set(c, m) })
+    }
+}
+
+pub fn demo_select(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 200.0 } }) { mut v =>
+        plasma.select(mut v, "s", ["Frankfurt", "Mumbai", "Virginia", "Tokyo"], s.picks[c], s.flags[c] != 0, 220.0, t, Msg.Flip(c), { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_combobox(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 240.0 }, gap: 6.0 }) { mut v =>
+        plasma.combobox(mut v, "b", ["Blood", "Rust", "Zig", "Go", "Swift"], s.texts[c], 240.0, t, { move x => Msg.Text(c, x) }, { i => Msg.Set(c, i) })
+        plasma.muted(mut v, "n", "Picked option ${s.picks[c]}", t)
+    }
+}
+
+pub fn demo_multi_select(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 220.0 } }) { mut v =>
+        plasma.multi_select(mut v, "m", ["macOS", "Linux", "Windows", "Web"], s.picks[c], s.flags[c] != 0, 240.0, t, Msg.Flip(c), { m => Msg.Set(c, m) })
+    }
+}
+
+pub fn demo_color_picker(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.color_picker(mut v, "p", s.picks[c], t, { i => Msg.Set(c, i) }) }
+}
+
+pub fn demo_knob(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, align: .Center, gap: 6.0 }) { mut v =>
+        plasma.knob(mut v, "k", s.xs[c], t, { x => Msg.Float(c, x) })
+        plasma.muted(mut v, "n", "Drag up or down: ${(s.xs[c] * 100.0).to_u64()}", t)
+    }
+}
+
+pub fn demo_file_input(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.file_input(mut v, "f", if s.flags[c] != 0 { "report.pdf" } else { "" }, 300.0, t, Msg.Flip(c))
+    }
+}
+
+pub fn demo_calendar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        let month = 1 + (s.xs[c] * 100.0).to_i64() % 12
+        let day = if s.picks[c] == 0 { 12 } else { s.picks[c].to_i64() }
+        plasma.calendar(mut v, "cal", 2027, month, day, day + 4, t,
+            { step => Msg.Float(c, ((month - 1 + step + 12) % 12).to_f64().to_f32() / 100.0 + 0.0001) },
+            { d => Msg.Set(c, d.to_u64()) })
+    }
+}
+
+pub fn demo_date_picker(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 340.0 } }) { mut v =>
+        let day = if s.picks[c] == 0 { 14 } else { s.picks[c].to_i64() }
+        plasma.date_picker(mut v, "d", 2027, 3, day, s.flags[c] != 0, t, Msg.Flip(c), { _ => Msg.Noop }, { d => Msg.Set(c, d.to_u64()) })
+    }
+}
+
+pub fn demo_time_picker(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        let hour = s.picks[c].to_i64()
+        let minute = (s.xs[c] * 60.0).to_i64()
+        plasma.time_picker(mut v, "t", hour, minute, t, { h => Msg.Set(c, h.to_u64()) }, { m => Msg.Float(c, (m.to_f64().to_f32() + 0.5) / 60.0) })
+    }
+}

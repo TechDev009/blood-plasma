@@ -1,0 +1,113 @@
+namespace gallery
+
+pub fn demo_card(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.card(mut v, "k", "Create project", "Deploy your new project in one click.", .Fixed { pt: 340.0 }, t) { mut v =>
+            plasma.input(mut v, "n", "Name", s.texts[c], 302.0, t, { move x => Msg.Text(c, x) })
+            plasma.button(mut v, "d", "Deploy", t, .Primary, .Md, Msg.Noop)
+        }
+    }
+}
+
+pub fn demo_separator(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 260.0 }, gap: 10.0 }) { mut v =>
+        plasma.strong(mut v, "a", "Plasma", t)
+        plasma.separator(mut v, "s", t)
+        plasma.muted(mut v, "b", "Components for Blood.", t)
+    }
+}
+
+pub fn demo_accordion(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.accordion(mut v, "a", ["Is it accessible?", "Is it styled?", "Can I change it?"], ["Controls are keyboard reachable.", "Yes, from your theme.", "Yes, the source is in your project."], s.picks[c], 360.0, t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_collapsible(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 300.0 } }) { mut v =>
+        plasma.collapsible(mut v, "a", "3 starred repositories", s.flags[c] != 0, t, Msg.Flip(c)) { mut v =>
+            plasma.muted(mut v, "x", "anomalyco/blood", t)
+            plasma.muted(mut v, "y", "dazacode/bloodcn", t)
+        }
+    }
+}
+
+pub fn demo_tabs(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.tabs(mut v, "t", ["Account", "Password", "Team"], s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_breadcrumb(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.breadcrumb(mut v, "b", ["Home", "Components", "Breadcrumb"], t, { _ => Msg.Noop })
+    }
+}
+
+pub fn demo_pagination(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.pagination(mut v, "p", s.picks[c], 12, t, { p => Msg.Set(c, p) })
+    }
+}
+
+pub fn demo_sidebar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.sidebar(mut v, "s", "Acme", ["home", "inbox", "calendar", "settings"], ["Home", "Inbox", "Calendar", "Settings"], s.picks[c], 200.0, t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_navbar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 560.0 } }) { mut v =>
+        plasma.navbar(mut v, "n", "Plasma", ["Docs", "Blocks", "Charts"], s.picks[c], "Sign in", t, { i => Msg.Set(c, i) }, Msg.Noop)
+    }
+}
+
+pub fn demo_menubar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, h: .Fixed { pt: 160.0 } }) { mut v =>
+        let open = if s.picks[c] == 0 { 3 } else { s.picks[c] - 1 }
+        plasma.menubar(mut v, "m", ["File", "Edit", "View"], ["New", "Open", "Save", "Undo", "Redo", "Copy", "Zoom in", "Zoom out", "Full screen"], 3, open, t,
+            { i => Msg.Set(c, if i == 3 { 0 } else { i + 1 }) }, { _ => Msg.Set(c, 0) })
+    }
+}
+
+pub fn demo_stepper(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.stepper(mut v, "s", ["Cart", "Address", "Payment"], s.picks[c], t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_page_header(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 480.0 } }) { mut v =>
+        plasma.page_header(mut v, "h", "Deployments", "Everything you shipped this week.", "New deploy", t, Msg.Noop)
+    }
+}
+
+pub fn demo_scroll_area(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.scroll_area(mut v, "a", 220.0, 180.0, t) { mut v =>
+            for i in 0..30u64 {
+                v.row_ix(i, ui.Box {}) { mut v => plasma.body(mut v, "t", "Release v1.${30 - i}.0", t) }
+            }
+        }
+    }
+}
+
+pub fn demo_resizable(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.resizable(mut v, "r", s.xs[c], 440.0, 160.0, t, { x => Msg.Float(c, x) },
+            { mut v => plasma.muted(mut v, "l", "Files", t) },
+            { mut v => plasma.muted(mut v, "r", "Drag the divider", t) })
+    }
+}
+
+pub fn demo_aspect_ratio(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.aspect_ratio(mut v, "a", 320.0, 1.7778, t) { mut v => plasma.muted(mut v, "t", "16 : 9", t) }
+    }
+}
+
+pub fn demo_bento_grid(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.bento_grid(mut v, "b", ["zap", "palette", "bar-chart", "terminal"], ["Fast", "Themeable", "Charts", "CLI"], ["Native GPU rendering.", "Nine palettes.", "Twenty kinds.", "Add what you need."], 440.0, t)
+    }
+}

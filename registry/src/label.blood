@@ -1,0 +1,14 @@
+/// @component label | Forms | Form label with an optional required mark.
+/// @needs theme core
+namespace plasma
+
+pub fn label<Msg>(mut v: ui.View<Msg>, key: str, text: str, required: bool, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
+        let st = ink(mut v, 13.0, ui.FACE_MEDIUM, t.fg)
+        v.text("t", text, st)
+        if required {
+            let red = ink(mut v, 13.0, ui.FACE_MEDIUM, t.destructive)
+            v.text("r", "*", red)
+        }
+    }
+}

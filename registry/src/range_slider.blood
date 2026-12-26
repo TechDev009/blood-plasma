@@ -1,0 +1,13 @@
+/// @component range_slider | Forms | Two thumbs that pick a low and a high value.
+/// @needs theme core slider
+namespace plasma
+
+/// The thumb nearest the pointer moves.
+pub fn range_slider<Msg>(mut v: ui.View<Msg>, key: str, low: f32, high: f32, width: f32, t: Theme, on_change: |f32, f32| -> Msg) {
+    slider_track(mut v, key, unit(low), unit(high), true, width, t)
+    v.on_drag() { ev =>
+        let at = unit(ev.ratio_x())
+        let near_low = (at - low).abs() < (at - high).abs()
+        .Some(if near_low { on_change(if at < high { at } else { high }, high) } else { on_change(low, if at > low { at } else { low }) })
+    }
+}

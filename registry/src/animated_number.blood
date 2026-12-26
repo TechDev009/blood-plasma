@@ -1,0 +1,10 @@
+/// @component animated_number | Data display | Number that springs to its new value.
+/// @needs theme core
+namespace plasma
+
+pub fn animated_number<Msg>(mut v: ui.View<Msg>, key: str, value: i64, prefix: str, t: Theme) {
+    let shown = v.spring(key, value.to_f64().to_f32(), motion.SETTLE)
+    let st = ink(mut v, 30.0, ui.FACE_BOLD, t.fg)
+    let whole = std.f32.round(shown).to_i64()
+    v.text(key, "${prefix}${group_digits(whole)}", st)
+}

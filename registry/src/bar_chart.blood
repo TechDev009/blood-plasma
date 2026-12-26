@@ -1,0 +1,39 @@
+/// @component bar_chart | Charts | Grouped or stacked vertical bars.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `values` holds `series` rows of `labels.len()` points each.
+pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], values: [f32], series: u64, stacked: bool, width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || series == 0 || values.len() < n * series { return }
+    let tips: Vec<str> = []
+    let top: f32 = 0.0
+    for i in 0..n {
+        let tip = labels[i].clone()
+        let sum: f32 = 0.0
+        for s in 0..series {
+            let x = values[s * n + i]
+            tip.push("  ${number_text(x)}")
+            sum += x
+            if !stacked && x > top { top = x }
+        }
+        if stacked && sum > top { top = sum }
+        tips.push(move tip)
+    }
+    let max = nice_max(top)
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        let group = step * 0.68
+        let bar = if stacked { group } else { group / series.to_f32() }
+        for i in 0..n {
+            let base = height
+            for s in 0..series {
+                let h = (height - 2.0) * values[s * n + i] / max
+                let x = step * i.to_f32() + (step - group) * 0.5 + (if stacked { 0.0 } else { bar * s.to_f32() })
+                let y = if stacked { base - h } else { height - h }
+                fill_rect(mut ctx, x, y, bar - (if stacked { 0.0 } else { 2.0 }), h, t.series(s))
+                base -= h
+            }
+        }
+    }
+}

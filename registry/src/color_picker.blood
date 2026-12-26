@@ -1,0 +1,53 @@
+/// @component color_picker | Forms | Swatch grid with a hex readout.
+/// @needs theme core
+namespace plasma
+
+pub const SWATCH_COUNT: u64 = 16
+
+pub fn swatch_rgb(i: u64) -> u32 {
+    match i {
+        0 => 0xef4444
+        1 => 0xf97316
+        2 => 0xf59e0b
+        3 => 0xeab308
+        4 => 0x84cc16
+        5 => 0x22c55e
+        6 => 0x10b981
+        7 => 0x14b8a6
+        8 => 0x06b6d4
+        9 => 0x0ea5e9
+        10 => 0x3b82f6
+        11 => 0x6366f1
+        12 => 0x8b5cf6
+        13 => 0xa855f7
+        14 => 0xec4899
+        _ => 0xf43f5e
+    }
+}
+
+pub fn hex_text(rgb: u32) -> str {
+    let digits = "0123456789abcdef"
+    let out = "#"
+    for i in 0..6u64 {
+        let nibble = ((rgb >> ((5 - i) * 4).to_u32()) & 15).to_u64()
+        out.push(digits[nibble..nibble + 1])
+    }
+    out
+}
+
+pub fn color_picker<Msg>(mut v: ui.View<Msg>, key: str, selected: u64, t: Theme, on_pick: |u64| -> Msg) {
+    let frame = surface(mut v, t, 10.0)
+    v.col(key, ui.Box { w: .Hug, gap: 8.0, style: frame }) { mut v =>
+        for r in 0..2u64 {
+            v.row_ix(r, ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+                for c in 0..8u64 {
+                    let i = r * 8 + c
+                    let st = v.style(ui.Style { bg: .Some(hex(swatch_rgb(i))), radius: 6.0, border: .Some(if i == selected { t.fg } else { t.card }), border_w: 2.0 })
+                    v.row_ix(c, ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 24.0 }, style: st }) { mut v => v.space() }
+                    v.on_click(on_pick(i))
+                }
+            }
+        }
+        muted(mut v, "hex", hex_text(swatch_rgb(selected)), t)
+    }
+}

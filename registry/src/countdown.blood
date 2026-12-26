@@ -1,0 +1,29 @@
+/// @component countdown | Data display | Days, hours, minutes and seconds tiles.
+/// @needs theme core
+namespace plasma
+
+priv fn two(n: u64) -> str { if n < 10 { "0${n}" } else { "${n}" } }
+
+pub fn countdown<Msg>(mut v: ui.View<Msg>, key: str, seconds: u64, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        for i in 0..4u64 {
+            let value = match i {
+                0 => seconds / 86400
+                1 => seconds / 3600 % 24
+                2 => seconds / 60 % 60
+                _ => seconds % 60
+            }
+            let unit_name = match i {
+                0 => "days"
+                1 => "hours"
+                2 => "min"
+                _ => "sec"
+            }
+            let st = surface(mut v, t, 10.0)
+            v.col_ix(i, ui.Box { w: .Fixed { pt: 64.0 }, align: .Center, style: st }) { mut v =>
+                heading(mut v, "n", two(value), t)
+                muted(mut v, "u", unit_name, t)
+            }
+        }
+    }
+}

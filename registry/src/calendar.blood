@@ -1,0 +1,104 @@
+/// @component calendar | Forms | Month grid with a selected day and an optional range.
+/// @needs theme core icon button icon_button
+namespace plasma
+
+pub fn is_leap(y: i64) -> bool { (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 }
+
+pub fn days_in_month(y: i64, m: i64) -> i64 {
+    match m {
+        2 => if is_leap(y) { 29 } else { 28 }
+        4 | 6 | 9 | 11 => 30
+        _ => 31
+    }
+}
+
+/// Day of week of a date, 0 for Sunday (Sakamoto's method).
+pub fn weekday(y: i64, m: i64, d: i64) -> i64 {
+    let shift: i64 = match m {
+        1 => 0
+        2 => 3
+        3 => 2
+        4 => 5
+        5 => 0
+        6 => 3
+        7 => 5
+        8 => 1
+        9 => 4
+        10 => 6
+        11 => 2
+        _ => 4
+    }
+    let year = if m < 3 { y - 1 } else { y }
+    (year + year / 4 - year / 100 + year / 400 + shift + d) % 7
+}
+
+pub fn month_name(m: i64) -> str {
+    match m {
+        1 => "January"
+        2 => "February"
+        3 => "March"
+        4 => "April"
+        5 => "May"
+        6 => "June"
+        7 => "July"
+        8 => "August"
+        9 => "September"
+        10 => "October"
+        11 => "November"
+        _ => "December"
+    }
+}
+
+pub fn weekday_name(i: u64) -> str {
+    match i {
+        0 => "Su"
+        1 => "Mo"
+        2 => "Tu"
+        3 => "We"
+        4 => "Th"
+        5 => "Fr"
+        _ => "Sa"
+    }
+}
+
+/// Days `from..=to` are highlighted; pass the same day twice for a single date.
+/// `on_step` receives -1 or 1 for the month arrows.
+pub fn calendar<Msg>(mut v: ui.View<Msg>, key: str, year: i64, month: i64, from: i64, to: i64, t: Theme, on_step: |i64| -> Msg, on_pick: |i64| -> Msg) {
+    let frame = surface(mut v, t, 10.0)
+    v.col(key, ui.Box { w: .Hug, gap: 4.0, style: frame }) { mut v =>
+        v.row("head", ui.Box { w: .Fixed { pt: 224.0 }, align: .Center, justify: .SpaceBetween }) { mut v =>
+            icon_button(mut v, "prev", "chevron-left", t, .Ghost, on_step(-1))
+            strong(mut v, "title", "${month_name(month)} ${year}", t)
+            icon_button(mut v, "next", "chevron-right", t, .Ghost, on_step(1))
+        }
+        v.row("week", ui.Box { w: .Hug }) { mut v =>
+            for i in 0..7u64 {
+                v.row_ix(i, ui.Box { w: .Fixed { pt: 32.0 }, justify: .Center }) { mut v => muted(mut v, "d", weekday_name(i), t) }
+            }
+        }
+        let lead = weekday(year, month, 1)
+        let total = days_in_month(year, month)
+        for r in 0..6u64 {
+            v.row_ix(r, ui.Box { w: .Hug }) { mut v =>
+                for c in 0..7u64 {
+                    let day = r.to_i64() * 7 + c.to_i64() - lead + 1
+                    if day < 1 || day > total {
+                        v.row_ix(c, ui.Box { w: .Fixed { pt: 32.0 }, h: .Fixed { pt: 30.0 } }) { mut v => v.space() }
+                        continue
+                    }
+                    let edge = day == from || day == to
+                    let inside = day > from && day < to
+                    let st = v.style(ui.Style {
+                        bg: .Some(if edge { t.primary } else if inside { t.accent } else { ui.Color.clear() })
+                        color: .Some(if edge { t.primary_fg } else { t.fg })
+                        hover_bg: .Some(if edge { t.primary } else { t.muted })
+                        radius: t.radius - 2.0
+                        font: ui.Font.sized(12.0, ui.FACE_REGULAR)
+                        text_align: .Some(.Center)
+                    })
+                    v.row_ix(c, ui.Box { w: .Hug }) { mut v => v.button_box("day", "${day}", .Fixed { pt: 32.0 }, .Fixed { pt: 30.0 }, st, on_pick(day)) }
+                }
+            }
+        }
+    }
+}

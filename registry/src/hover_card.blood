@@ -1,0 +1,15 @@
+/// @component hover_card | Overlays | Rich preview shown on hover.
+/// @needs theme core
+namespace plasma
+
+@inline
+pub fn hover_card<Msg>(mut v: ui.View<Msg>, key: str, t: Theme, target: |mut ui.View<Msg>| -> (), card: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        let id = v.scope_id()
+        target(mut v)
+        if v.hover_within(id) {
+            let st = floating(mut v, t, 14.0)
+            v.col("card", ui.Box { w: .Fixed { pt: 260.0 }, gap: 6.0, style: st }) { mut v => card(mut v) }
+        }
+    }
+}

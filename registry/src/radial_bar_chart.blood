@@ -1,0 +1,35 @@
+/// @component radial_bar_chart | Charts | Concentric progress rings.
+/// @needs theme core chart_core
+namespace plasma
+
+/// Each value is a share from 0 to 1; the first ring is outermost.
+pub fn radial_bar_chart<Msg>(mut v: ui.View<Msg>, key: str, names: [str], shares: [f32], size: f32, t: Theme) {
+    let track = t.muted
+    v.row(key, ui.Box { w: .Hug, gap: 18.0, align: .Center }) { mut v =>
+        v.canvas("rings", ui.Size { w: size, h: size }) { ctx, _time =>
+            let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+            let width = size * 0.075
+            for i in 0..shares.len() {
+                let r = size * 0.5 - width * 0.5 - 1.0 - i.to_f32() * (width + 4.0)
+                if r <= width { break }
+                ctx.arc(c, r, 0.0, TURN, block_style(width, track))
+                let s = if shares[i] > 1.0 { 1.0 } else { shares[i] }
+                if s > 0.0 { ctx.arc(c, r, -1.5707964, -1.5707964 + TURN * s, line_style(width, t.series(i))) }
+            }
+        }
+        legend_column(mut v, "legend", names, shares, t)
+    }
+}
+
+pub fn legend_column<Msg>(mut v: ui.View<Msg>, key: str, names: [str], shares: [f32], t: Theme) {
+    v.col(key, ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        for i in 0..names.len() {
+            if i >= shares.len() { break }
+            v.row_ix(i, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
+                swatch(mut v, "s", 9.0, t.series(i))
+                body(mut v, "n", names[i], t)
+                muted(mut v, "p", "${std.f32.round(shares[i] * 100.0).to_i64()}%", t)
+            }
+        }
+    }
+}

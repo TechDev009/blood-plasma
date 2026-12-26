@@ -1,0 +1,11 @@
+/// @component number_input | Forms | Integer stepper with minus and plus.
+/// @needs theme core icon button icon_button
+namespace plasma
+
+pub fn number_input<Msg>(mut v: ui.View<Msg>, key: str, value: i64, min: i64, max: i64, t: Theme, on_change: |i64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+        icon_button(mut v, "less", "minus", t, .Outline, on_change(if value > min { value - 1 } else { min }))
+        v.row("value", ui.Box { w: .Fixed { pt: 56.0 }, justify: .Center }) { mut v => strong(mut v, "n", "${value}", t) }
+        icon_button(mut v, "more", "plus", t, .Outline, on_change(if value < max { value + 1 } else { max }))
+    }
+}

@@ -1,0 +1,10 @@
+/// @component aspect_ratio | Layout | Box that keeps a width to height ratio.
+/// @needs theme core
+namespace plasma
+
+@inline
+pub fn aspect_ratio<Msg>(mut v: ui.View<Msg>, key: str, width: f32, ratio: f32, t: Theme, content: |mut ui.View<Msg>| -> ()) {
+    let st = v.style(ui.Style { bg: .Some(t.muted), radius: t.radius, clip_children: true })
+    let height = if ratio > 0.0 { width / ratio } else { width }
+    v.col(key, ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: height }, align: .Center, justify: .Center, style: st }) { mut v => content(mut v) }
+}

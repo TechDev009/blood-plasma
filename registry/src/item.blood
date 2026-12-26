@@ -1,0 +1,18 @@
+/// @component item | Data display | List row with icon, title, detail and trailing text.
+/// @needs theme core icon
+namespace plasma
+
+pub fn item<Msg>(mut v: ui.View<Msg>, key: str, name: str, title: str, detail: str, trailing: str, t: Theme, move msg: Msg) {
+    let st = v.style(ui.Style { border: .Some(t.border), border_w: 1.0, radius: t.radius, hover_bg: .Some(t.muted), pad: ui.Insets.all(12.0) })
+    v.row(key, ui.Box { gap: 12.0, align: .Center, justify: .SpaceBetween, style: st }) { mut v =>
+        v.row("left", ui.Box { w: .Hug, gap: 12.0, align: .Center }) { mut v =>
+            icon(mut v, "icon", name, 20.0, t.muted_fg)
+            v.col("text", ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+                strong(mut v, "title", title, t)
+                muted(mut v, "detail", detail, t)
+            }
+        }
+        muted(mut v, "trailing", trailing, t)
+    }
+    v.on_click(move msg)
+}

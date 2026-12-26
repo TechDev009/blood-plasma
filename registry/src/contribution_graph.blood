@@ -1,0 +1,20 @@
+/// @component contribution_graph | Charts | A year of daily activity in week columns.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `levels` holds one value per day, oldest first; 0 to 4 sets the shade. Up to 36 weeks.
+pub fn contribution_graph<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32], t: Theme) {
+    let days = if levels.len() > 252 { 252 } else { levels.len() }
+    let weeks = (days + 6) / 7
+    let base = t.success
+    let none = t.muted
+    v.canvas(key, ui.Size { w: weeks.to_f32() * 14.0, h: 98.0 }) { ctx, _time =>
+        for i in 0..days {
+            let x = (i / 7).to_f32() * 14.0
+            let y = (i % 7).to_f32() * 14.0
+            let level = levels[i]
+            let color = if !(level > 0.0) { none } else { base.with_alpha(0.25 + 0.1875 * (if level > 4.0 { 4.0 } else { level })) }
+            fill_rect(mut ctx, x, y, 11.0, 11.0, color)
+        }
+    }
+}

@@ -1,0 +1,22 @@
+/// @component circular_progress | Feedback | Ring progress with a percentage.
+/// @needs theme core slider
+namespace plasma
+
+pub fn ring<Msg>(mut v: ui.View<Msg>, key: str, value: f32, size: f32, color: ui.Color, t: Theme) {
+    let track = t.muted
+    let at = unit(value)
+    v.canvas(key, ui.Size { w: size, h: size }) { ctx, _time =>
+        let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+        let width = size * 0.1
+        let r = size * 0.5 - width
+        ctx.arc(c, r, 0.0, 6.2831855, ui.canvas.StrokeStyle { width, ink: track })
+        if at > 0.0 { ctx.arc(c, r, -1.5707964, -1.5707964 + 6.2831855 * at, ui.canvas.StrokeStyle { width, ink: color, caps: ui.CAP_ROUND }) }
+    }
+}
+
+pub fn circular_progress<Msg>(mut v: ui.View<Msg>, key: str, value: f32, size: f32, t: Theme) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+        ring(mut v, "ring", value, size, t.primary, t)
+        muted(mut v, "percent", "${(unit(value) * 100.0).to_u64()}%", t)
+    }
+}

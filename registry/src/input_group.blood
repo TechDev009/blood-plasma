@@ -1,0 +1,12 @@
+/// @component input_group | Forms | Text field with a leading icon and a trailing text addon.
+/// @needs theme core icon input
+namespace plasma
+
+pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, name: str, label: str, value: str, addon: str, width: f32, t: Theme, send: |move str| -> Msg) {
+    let st = v.style(ui.Style { border: .Some(t.input), border_w: 1.0, radius: t.radius, pad: ui.Insets.xy(10.0, 0.0) })
+    v.row(key, ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: 34.0 }, gap: 8.0, align: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 15.0, t.muted_fg)
+        v.col("field", ui.Box {}) { mut v => bare_input(mut v, "i", label, value, 0.0, t, send) }
+        if !addon.is_empty() { muted(mut v, "addon", addon, t) }
+    }
+}

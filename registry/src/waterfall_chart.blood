@@ -1,0 +1,30 @@
+/// @component waterfall_chart | Charts | Running total built from gains and losses.
+/// @needs theme core chart_core
+namespace plasma
+
+pub fn waterfall_chart<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], changes: [f32], width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || changes.len() < n { return }
+    let run: f32 = 0.0
+    let top: f32 = 0.0
+    let tips: Vec<str> = []
+    for i in 0..n {
+        run += changes[i]
+        if run > top { top = run }
+        tips.push("${labels[i]}  ${number_text(changes[i])}  total ${number_text(run)}")
+    }
+    let max = nice_max(top)
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        let at: f32 = 0.0
+        for i in 0..n {
+            let next = at + changes[i]
+            let high = if next > at { next } else { at }
+            let low = if next > at { at } else { next }
+            let y = height - (height - 2.0) * high / max
+            let h = (height - 2.0) * (high - low) / max
+            fill_rect(mut ctx, step * i.to_f32() + step * 0.18, y, step * 0.64, h, if changes[i] >= 0.0 { t.success } else { t.destructive })
+            at = next
+        }
+    }
+}

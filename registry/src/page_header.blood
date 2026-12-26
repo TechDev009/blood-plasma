@@ -1,0 +1,13 @@
+/// @component page_header | Layout | Title, description and primary action.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn page_header<Msg>(mut v: ui.View<Msg>, key: str, title: str, description: str, action: str, t: Theme, move msg: Msg) {
+    v.row(key, ui.Box { align: .Center, justify: .SpaceBetween }) { mut v =>
+        v.col("text", ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+            heading(mut v, "title", title, t)
+            muted(mut v, "description", description, t)
+        }
+        button(mut v, "action", action, t, .Primary, .Md, move msg)
+    }
+}

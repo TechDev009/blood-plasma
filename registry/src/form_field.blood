@@ -1,0 +1,18 @@
+/// @component form_field | Forms | Label, control, help text and error message as one unit.
+/// @needs theme core label
+namespace plasma
+
+/// An empty `error` shows `help` instead.
+@inline
+pub fn form_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, help: str, error: str, required: bool, t: Theme, control: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { gap: 6.0 }) { mut v =>
+        label(mut v, "label", name, required, t)
+        v.col("control", ui.Box { w: .Hug }) { mut v => control(mut v) }
+        if !error.is_empty() {
+            let st = ink(mut v, 12.0, ui.FACE_REGULAR, t.destructive)
+            v.text("error", error, st)
+        } else if !help.is_empty() {
+            muted(mut v, "help", help, t)
+        }
+    }
+}

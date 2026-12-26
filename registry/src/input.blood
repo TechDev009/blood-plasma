@@ -1,0 +1,41 @@
+/// @component input | Forms | Single-line text field with a themed frame.
+/// @needs theme core
+namespace plasma
+
+pub fn field_style<Msg>(mut v: ui.View<Msg>, t: Theme, invalid: bool) -> ui.StyleId {
+    v.style(ui.Style {
+        bg: .Some(t.bg)
+        color: .Some(t.fg)
+        caret_ink: .Some(t.fg)
+        border: .Some(if invalid { t.destructive } else { t.input })
+        border_w: 1.0
+        radius: t.radius
+        font: ui.Font.sized(13.0, ui.FACE_REGULAR)
+    })
+}
+
+/// A frameless text field that fills its parent and shows `label` while empty.
+pub fn bare_input<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, inset: f32, t: Theme, send: |move str| -> Msg) {
+    v.stack(key, ui.Box { h: .Fixed { pt: 32.0 } }) { mut v =>
+        if value.is_empty() {
+            let pad = v.style(ui.Style { pad: ui.Insets { left: inset } })
+            v.row("hint", ui.Box { h: .Fixed { pt: 32.0 }, align: .Center, style: pad }) { mut v => muted(mut v, "t", label, t) }
+        }
+        let fs = v.style(ui.Style {
+            bg: .Some(ui.Color.clear())
+            color: .Some(t.fg)
+            caret_ink: .Some(t.fg)
+            font: ui.Font.sized(13.0, ui.FACE_REGULAR)
+            pad: ui.Insets.xy(inset, 0.0)
+        })
+        v.field("f", label, value, ui.FieldSpec { h: .Fixed { pt: 32.0 }, style: fs }, send)
+    }
+}
+
+/// `label` names the field for screen readers and is its placeholder. `send` turns the new text into a message.
+pub fn input<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, width: f32, t: Theme, send: |move str| -> Msg) {
+    let st = field_style(mut v, t, false)
+    v.col(key, ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: 34.0 }, style: st }) { mut v =>
+        bare_input(mut v, "i", label, value, 10.0, t, send)
+    }
+}

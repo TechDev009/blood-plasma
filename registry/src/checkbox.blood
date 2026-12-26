@@ -1,0 +1,23 @@
+/// @component checkbox | Forms | Checkbox with a label.
+/// @needs theme core icon
+namespace plasma
+
+pub fn check_box<Msg>(mut v: ui.View<Msg>, key: str, checked: bool, t: Theme) {
+    let st = v.style(ui.Style {
+        bg: .Some(if checked { t.primary } else { t.bg })
+        border: .Some(if checked { t.primary } else { t.input })
+        border_w: 1.0
+        radius: 4.0
+    })
+    v.row(key, ui.Box { w: .Fixed { pt: 16.0 }, h: .Fixed { pt: 16.0 }, align: .Center, justify: .Center, style: st }) { mut v =>
+        if checked { icon(mut v, "tick", "check", 12.0, t.primary_fg) }
+    }
+}
+
+pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, text: str, checked: bool, t: Theme, move msg: Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        check_box(mut v, "box", checked, t)
+        body(mut v, "text", text, t)
+    }
+    v.on_click(move msg)
+}

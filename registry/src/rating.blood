@@ -1,0 +1,14 @@
+/// @component rating | Forms | Star rating from 0 to 5.
+/// @needs theme core icon
+namespace plasma
+
+pub fn rating<Msg>(mut v: ui.View<Msg>, key: str, value: u64, t: Theme, on_rate: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+        for i in 0..5u64 {
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                icon(mut v, "s", "star", 22.0, if i < value { t.warning } else { t.input })
+            }
+            v.on_click(on_rate(i + 1))
+        }
+    }
+}

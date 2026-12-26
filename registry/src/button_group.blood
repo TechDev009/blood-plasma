@@ -1,0 +1,14 @@
+/// @component button_group | Actions | Joined row of related actions.
+/// @needs theme core button
+namespace plasma
+
+pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], t: Theme, on_pick: |u64| -> Msg) {
+    let frame = v.style(ui.Style { border: .Some(t.input), border_w: 1.0, radius: t.radius, pad: ui.Insets.all(2.0) })
+    v.row(key, ui.Box { w: .Hug, gap: 2.0, style: frame }) { mut v =>
+        for i in 0..labels.len() {
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                button(mut v, "b", labels[i], t, .Ghost, .Sm, on_pick(i))
+            }
+        }
+    }
+}

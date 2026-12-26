@@ -1,0 +1,18 @@
+/// @component tooltip | Overlays | Short hint shown while the pointer is over an element.
+/// @needs theme core
+namespace plasma
+
+@inline
+pub fn tooltip<Msg>(mut v: ui.View<Msg>, key: str, text: str, t: Theme, target: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        let id = v.scope_id()
+        target(mut v)
+        if v.hover_within(id) {
+            let st = v.style(ui.Style { bg: .Some(t.fg), radius: t.radius - 2.0, pad: ui.Insets.xy(8.0, 4.0), overlay: true, blocks_input: false })
+            v.col("tip", ui.Box { w: .Hug, style: st }) { mut v =>
+                let ts = ink(mut v, 11.0, ui.FACE_MEDIUM, t.bg)
+                v.text("t", text, ts)
+            }
+        }
+    }
+}

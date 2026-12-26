@@ -1,0 +1,13 @@
+/// @component avatar_group | Data display | Row of avatars with an overflow count.
+/// @needs theme core avatar
+namespace plasma
+
+pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 2.0, align: .Center }) { mut v =>
+        for i in 0..names.len() {
+            if i >= limit { break }
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v => avatar(mut v, "a", names[i], 34.0, t) }
+        }
+        if names.len() > limit { muted(mut v, "more", " +${names.len() - limit}", t) }
+    }
+}

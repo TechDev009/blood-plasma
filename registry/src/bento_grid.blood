@@ -1,0 +1,23 @@
+/// @component bento_grid | Layout | Feature tiles in two columns.
+/// @needs theme core icon
+namespace plasma
+
+pub fn bento_grid<Msg>(mut v: ui.View<Msg>, key: str, names: [str], titles: [str], details: [str], width: f32, t: Theme) {
+    let tile = (width - 10.0) * 0.5
+    v.col(key, ui.Box { w: .Hug, gap: 10.0 }) { mut v =>
+        for r in 0..(titles.len() + 1) / 2 {
+            v.row_ix(r, ui.Box { w: .Hug, gap: 10.0 }) { mut v =>
+                for c in 0..2u64 {
+                    let i = r * 2 + c
+                    if i >= titles.len() { break }
+                    let st = surface(mut v, t, 16.0)
+                    v.col_ix(c, ui.Box { w: .Fixed { pt: tile }, gap: 6.0, style: st }) { mut v =>
+                        icon(mut v, "icon", names[i], 22.0, t.primary)
+                        strong(mut v, "title", titles[i], t)
+                        muted(mut v, "detail", details[i], t)
+                    }
+                }
+            }
+        }
+    }
+}

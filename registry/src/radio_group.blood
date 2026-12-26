@@ -1,0 +1,19 @@
+/// @component radio_group | Forms | One choice from a list of radio buttons.
+/// @needs theme core
+namespace plasma
+
+pub fn radio_group<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, t: Theme, on_pick: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        for i in 0..labels.len() {
+            let on = i == selected
+            v.row_ix(i, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                let ring = v.style(ui.Style { border: .Some(if on { t.primary } else { t.input }), border_w: 1.0, radius: 8.0 })
+                v.row("ring", ui.Box { w: .Fixed { pt: 16.0 }, h: .Fixed { pt: 16.0 }, align: .Center, justify: .Center, style: ring }) { mut v =>
+                    if on { swatch(mut v, "dot", 8.0, t.primary) }
+                }
+                body(mut v, "text", labels[i], t)
+            }
+            v.on_click(on_pick(i))
+        }
+    }
+}

@@ -1,0 +1,108 @@
+/// @component theme | Foundation | Color tokens, palettes and radius, light and dark.
+namespace plasma
+
+/// Accent family of a theme.
+@derive(Eq, Show, Copy)
+pub enum Palette { Zinc, Slate, Stone, Crimson, Rose, Orange, Emerald, Blue, Violet }
+
+/// Every color a component reads. Copy it, change a field, pass it on.
+@derive(Copy)
+pub struct Theme {
+    pub dark: bool
+    pub radius: f32 = 8.0
+    pub bg: ui.Color
+    pub fg: ui.Color
+    pub card: ui.Color
+    pub popover: ui.Color
+    pub muted: ui.Color
+    pub muted_fg: ui.Color
+    pub accent: ui.Color
+    pub border: ui.Color
+    pub input: ui.Color
+    pub primary: ui.Color
+    pub primary_fg: ui.Color
+    pub ring: ui.Color
+    pub destructive: ui.Color
+    pub success: ui.Color
+    pub warning: ui.Color
+    pub info: ui.Color
+    pub chart1: ui.Color
+    pub chart2: ui.Color
+    pub chart3: ui.Color
+    pub chart4: ui.Color
+    pub chart5: ui.Color
+}
+
+pub fn hex(rgb: u32) -> ui.Color { ui.Color.from_rgb(rgb, 1.0) }
+
+pub fn alpha(c: ui.Color, a: f32) -> ui.Color { c.with_alpha(a) }
+
+priv fn primary_of(p: Palette, dark: bool) -> (u32, u32) {
+    match p {
+        .Zinc => if dark { (0xfafafa, 0x18181b) } else { (0x18181b, 0xfafafa) }
+        .Slate => if dark { (0xe2e8f0, 0x0f172a) } else { (0x0f172a, 0xf8fafc) }
+        .Stone => if dark { (0xe7e5e4, 0x1c1917) } else { (0x1c1917, 0xfafaf9) }
+        .Crimson => if dark { (0xe5484d, 0xffffff) } else { (0xbf1a2d, 0xffffff) }
+        .Rose => (0xe11d48, 0xffffff)
+        .Orange => (0xea580c, 0xffffff)
+        .Emerald => (0x059669, 0xffffff)
+        .Blue => (0x2563eb, 0xffffff)
+        .Violet => (0x7c3aed, 0xffffff)
+    }
+}
+
+priv fn charts_of(p: Palette) -> (u32, u32, u32, u32, u32) {
+    match p {
+        .Zinc | .Slate | .Stone => (0x2a9d90, 0xe76e50, 0x3b82f6, 0xe8c468, 0xa855f7)
+        .Crimson | .Rose => (0xe11d48, 0xfb7185, 0x9f1239, 0xfda4af, 0xf59e0b)
+        .Orange => (0xea580c, 0xfb923c, 0x9a3412, 0xfdba74, 0x0d9488)
+        .Emerald => (0x059669, 0x34d399, 0x065f46, 0x6ee7b7, 0x0ea5e9)
+        .Blue => (0x2563eb, 0x60a5fa, 0x1e40af, 0x93c5fd, 0x14b8a6)
+        .Violet => (0x7c3aed, 0xa78bfa, 0x5b21b6, 0xc4b5fd, 0xec4899)
+    }
+}
+
+/// The theme for a palette in light or dark.
+pub fn Theme.of(p: Palette, dark: bool) -> Theme {
+    let (primary, primary_fg) = primary_of(p, dark)
+    let (c1, c2, c3, c4, c5) = charts_of(p)
+    Theme {
+        dark
+        bg: hex(if dark { 0x09090b } else { 0xffffff })
+        fg: hex(if dark { 0xfafafa } else { 0x09090b })
+        card: hex(if dark { 0x0f0f12 } else { 0xffffff })
+        popover: hex(if dark { 0x18181b } else { 0xffffff })
+        muted: hex(if dark { 0x27272a } else { 0xf4f4f5 })
+        muted_fg: hex(if dark { 0xa1a1aa } else { 0x71717a })
+        accent: hex(if dark { 0x27272a } else { 0xf4f4f5 })
+        border: hex(if dark { 0x27272a } else { 0xe4e4e7 })
+        input: hex(if dark { 0x3f3f46 } else { 0xd4d4d8 })
+        primary: hex(primary)
+        primary_fg: hex(primary_fg)
+        ring: hex(primary).with_alpha(0.55)
+        destructive: hex(if dark { 0xf87171 } else { 0xdc2626 })
+        success: hex(if dark { 0x4ade80 } else { 0x16a34a })
+        warning: hex(if dark { 0xfbbf24 } else { 0xd97706 })
+        info: hex(if dark { 0x60a5fa } else { 0x2563eb })
+        chart1: hex(c1)
+        chart2: hex(c2)
+        chart3: hex(c3)
+        chart4: hex(c4)
+        chart5: hex(c5)
+    }
+}
+
+pub fn Theme.dark() -> Theme { Theme.of(.Zinc, true) }
+
+pub fn Theme.light() -> Theme { Theme.of(.Zinc, false) }
+
+/// The series color for index `i`, cycling over the five chart colors.
+pub fn Theme.series(t: Theme, i: u64) -> ui.Color {
+    match i % 5 {
+        0 => t.chart1
+        1 => t.chart2
+        2 => t.chart3
+        3 => t.chart4
+        _ => t.chart5
+    }
+}

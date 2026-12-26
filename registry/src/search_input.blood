@@ -1,0 +1,7 @@
+/// @component search_input | Forms | Search field with a magnifier and keyboard hint.
+/// @needs theme core icon input input_group
+namespace plasma
+
+pub fn search_input<Msg>(mut v: ui.View<Msg>, key: str, value: str, width: f32, t: Theme, send: |move str| -> Msg) {
+    input_group(mut v, key, "search", "Search", value, "/", width, t, send)
+}

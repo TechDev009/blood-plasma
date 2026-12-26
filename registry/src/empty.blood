@@ -1,0 +1,13 @@
+/// @component empty | Feedback | Empty state with icon, message and action.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn empty<Msg>(mut v: ui.View<Msg>, key: str, name: str, title: str, detail: str, action: str, t: Theme, move msg: Msg) {
+    let st = v.style(ui.Style { border: .Some(t.border), border_w: 1.0, radius: t.radius + 4.0, pad: ui.Insets.all(28.0) })
+    v.col(key, ui.Box { gap: 8.0, align: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 32.0, t.muted_fg)
+        strong(mut v, "title", title, t)
+        muted(mut v, "detail", detail, t)
+        button(mut v, "action", action, t, .Primary, .Sm, move msg)
+    }
+}

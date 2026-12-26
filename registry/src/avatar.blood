@@ -1,0 +1,30 @@
+/// @component avatar | Data display | Round initials with an optional status dot.
+/// @needs theme core
+namespace plasma
+
+/// First letters of up to two words.
+pub fn initials(name: str) -> str {
+    let out = ""
+    let words: u64 = 0
+    for word in name.split(" ") {
+        if word.is_empty() || words == 2 { continue }
+        let end: u64 = 1
+        loop {
+            if end >= word.len() || word.is_char_boundary(end) { break }
+            end += 1
+        }
+        out.push(word[0..end])
+        words += 1
+    }
+    out
+}
+
+pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, size: f32, t: Theme) {
+    let hue = name.len() % 5
+    let color = t.series(hue)
+    let st = v.style(ui.Style { bg: .Some(color.with_alpha(0.22)), border: .Some(t.bg), border_w: 2.0, radius: size * 0.5 })
+    v.row(key, ui.Box { w: .Fixed { pt: size }, h: .Fixed { pt: size }, align: .Center, justify: .Center, style: st }) { mut v =>
+        let ts = ink(mut v, size * 0.34, ui.FACE_SEMIBOLD, t.fg)
+        v.text("initials", initials(name), ts)
+    }
+}

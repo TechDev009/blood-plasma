@@ -1,0 +1,112 @@
+/// @component data_table | Data display | Table with search, sorting, selection and pages.
+/// @needs theme core icon button input checkbox separator combobox pagination dropdown_menu
+namespace plasma
+
+/// What the reader has chosen; keep it in your state.
+@derive(Copy)
+pub struct TableState {
+    pub sort: u64 = 0
+    pub descending: bool = false
+    pub page: u64 = 0
+    pub per_page: u64 = 5
+    pub selected: u64 = 0
+}
+
+@derive(Copy)
+pub enum TableEvent { Sort { column: u64 }, Page { page: u64 }, Select { row: u64 } }
+
+/// Applies an event to the state. Call it from `on`.
+pub fn TableState.apply(mut s: TableState, event: TableEvent) {
+    match event {
+        .Sort { column } => {
+            s.descending = s.sort == column && !s.descending
+            s.sort = column
+        }
+        .Page { page } => s.page = page
+        .Select { row } => {
+            let bit: u64 = 1 << (row % 64)
+            if s.selected & bit != 0 { s.selected -= bit } else { s.selected += bit }
+        }
+    }
+}
+
+/// Numbers compare by value, everything else by bytes.
+priv fn before(a: str, b: str) -> bool {
+    let n = if a.len() < b.len() { a.len() } else { b.len() }
+    let digits = !a.is_empty() && !b.is_empty() && a.byte(0) >= 48 && a.byte(0) <= 57 && b.byte(0) >= 48 && b.byte(0) <= 57
+    if digits && a.len() != b.len() { return a.len() < b.len() }
+    for i in 0..n {
+        if a.byte(i) != b.byte(i) { return a.byte(i) < b.byte(i) }
+    }
+    a.len() < b.len()
+}
+
+/// Indices of the rows that match `query`, in sorted order.
+pub fn table_rows(cells: [str], cols: u64, query: str, s: TableState) -> Vec<u64> {
+    let out: Vec<u64> = []
+    if cols == 0 { return out }
+    for r in 0..cells.len() / cols {
+        let found = query.is_empty()
+        for c in 0..cols {
+            if !found && matches(cells[r * cols + c], query) { found = true }
+        }
+        if !found { continue }
+        out.push(r)
+        let at = out.len() - 1
+        loop {
+            if at == 0 { break }
+            let here = cells[out[at] * cols + s.sort % cols]
+            let prior = cells[out[at - 1] * cols + s.sort % cols]
+            let swap = if s.descending { before(prior, here) } else { before(here, prior) }
+            if !swap { break }
+            let moved = out[at]
+            out[at] = out[at - 1]
+            out[at - 1] = moved
+            at -= 1
+        }
+    }
+    out
+}
+
+pub fn data_table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], cells: [str], widths: [f32], query: str, s: TableState, t: Theme, on_event: |TableEvent| -> Msg) {
+    let cols = headers.len()
+    if cols == 0 { return }
+    let rows = table_rows(cells, cols, query, s)
+    let per = if s.per_page == 0 { 5 } else { s.per_page }
+    let pages = if rows.is_empty() { 1 } else { (rows.len() + per - 1) / per }
+    let page = if s.page < pages { s.page } else { pages - 1 }
+    v.col(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        let frame = surface(mut v, t, 4.0)
+        v.col("grid", ui.Box { w: .Hug, style: frame }) { mut v =>
+            v.row("head", ui.Box { w: .Hug, h: .Fixed { pt: 34.0 }, align: .Center }) { mut v =>
+                v.row("pick", ui.Box { w: .Fixed { pt: 32.0 }, justify: .Center }) { mut v => v.space() }
+                for c in 0..cols {
+                    v.row_ix(c, ui.Box { w: .Fixed { pt: widths[c] }, gap: 4.0, align: .Center, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
+                        muted(mut v, "h", headers[c], t)
+                        let arrow = if s.sort != c { "chevrons-up-down" } else if s.descending { "chevron-down" } else { "chevron-up" }
+                        icon(mut v, "s", arrow, 12.0, t.muted_fg)
+                    }
+                    v.on_click(on_event(.Sort { column: c }))
+                }
+            }
+            for i in 0..per {
+                let at = page * per + i
+                if at >= rows.len() { break }
+                let r = rows[at]
+                let on = s.selected & (1 << (r % 64)) != 0
+                v.col_ix(i, ui.Box { w: .Hug }) { mut v =>
+                    separator(mut v, "line", t)
+                    let st = v.style(ui.Style { bg: .Some(if on { t.accent } else { ui.Color.clear() }), hover_bg: .Some(t.muted) })
+                    v.row("cells", ui.Box { w: .Hug, h: .Fixed { pt: 36.0 }, align: .Center, style: st }) { mut v =>
+                        v.row("pick", ui.Box { w: .Fixed { pt: 32.0 }, justify: .Center }) { mut v => check_box(mut v, "box", on, t) }
+                        for c in 0..cols {
+                            v.row_ix(c, ui.Box { w: .Fixed { pt: widths[c] }, pad: ui.Insets.xy(8.0, 0.0) }) { mut v => body(mut v, "c", cells[r * cols + c], t) }
+                        }
+                    }
+                    v.on_click(on_event(.Select { row: r }))
+                }
+            }
+        }
+        pagination(mut v, "pages", page, pages, t) { p => on_event(.Page { page: p }) }
+    }
+}

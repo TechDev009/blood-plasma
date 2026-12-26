@@ -1,0 +1,8 @@
+/// @component copy_button | Actions | Copy action that shows a check once done.
+/// @needs theme core icon button icon_button
+namespace plasma
+
+/// The caller copies the text in `on` (`cmds.push` of a clipboard effect) and sets `copied`.
+pub fn copy_button<Msg>(mut v: ui.View<Msg>, key: str, copied: bool, t: Theme, move msg: Msg) {
+    icon_button(mut v, key, if copied { "check" } else { "copy" }, t, .Outline, move msg)
+}

@@ -1,0 +1,19 @@
+/// @component leaderboard | Data display | Ranked names with proportional bars.
+/// @needs theme core slider progress
+namespace plasma
+
+pub fn leaderboard<Msg>(mut v: ui.View<Msg>, key: str, names: [str], scores: [f32], width: f32, t: Theme) {
+    let top: f32 = 0.0
+    for i in 0..scores.len() { if scores[i] > top { top = scores[i] } }
+    v.col(key, ui.Box { w: .Fixed { pt: width }, gap: 10.0 }) { mut v =>
+        for i in 0..names.len() {
+            v.col_ix(i, ui.Box { gap: 4.0 }) { mut v =>
+                v.row("head", ui.Box { justify: .SpaceBetween }) { mut v =>
+                    body(mut v, "name", "${i + 1}. ${names[i]}", t)
+                    muted(mut v, "score", "${scores[i]}", t)
+                }
+                progress(mut v, "bar", if top > 0.0 { scores[i] / top } else { 0.0 }, width, t.series(i), t)
+            }
+        }
+    }
+}

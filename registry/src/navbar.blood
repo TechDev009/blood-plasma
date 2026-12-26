@@ -1,0 +1,19 @@
+/// @component navbar | Navigation | Top bar with brand, links and an action.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, links: [str], selected: u64, action: str, t: Theme, on_pick: |u64| -> Msg, move act: Msg) {
+    let st = surface(mut v, t, 8.0)
+    v.row(key, ui.Box { align: .Center, justify: .SpaceBetween, style: st }) { mut v =>
+        v.row("brand", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+            icon(mut v, "mark", "blood", 20.0, t.primary)
+            strong(mut v, "name", brand, t)
+        }
+        v.row("links", ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+            for i in 0..links.len() {
+                v.row_ix(i, ui.Box { w: .Hug }) { mut v => button(mut v, "l", links[i], t, if i == selected { .Secondary } else { .Ghost }, .Sm, on_pick(i)) }
+            }
+        }
+        button(mut v, "action", action, t, .Primary, .Sm, move act)
+    }
+}

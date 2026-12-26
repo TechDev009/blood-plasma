@@ -1,0 +1,21 @@
+/// @component kanban | Data display | Columns of cards; click a card to move it on.
+/// @needs theme core
+namespace plasma
+
+/// `column_of[i]` is the column index of card `i`.
+pub fn kanban<Msg>(mut v: ui.View<Msg>, key: str, columns: [str], cards: [str], column_of: [u64], width: f32, t: Theme, on_advance: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 10.0 }) { mut v =>
+        for c in 0..columns.len() {
+            let lane = v.style(ui.Style { bg: .Some(t.muted.with_alpha(0.5)), radius: t.radius + 2.0, pad: ui.Insets.all(8.0) })
+            v.col_ix(c, ui.Box { w: .Fixed { pt: width }, gap: 6.0, style: lane }) { mut v =>
+                strong(mut v, "title", columns[c], t)
+                for i in 0..cards.len() {
+                    if column_of[i] != c { continue }
+                    let face = v.style(ui.Style { bg: .Some(t.card), border: .Some(t.border), border_w: 1.0, hover_bg: .Some(t.accent), radius: t.radius, pad: ui.Insets.all(10.0) })
+                    v.row_ix(i, ui.Box { style: face }) { mut v => body(mut v, "text", cards[i], t) }
+                    v.on_click(on_advance(i))
+                }
+            }
+        }
+    }
+}

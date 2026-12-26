@@ -1,0 +1,11 @@
+/// @component time_picker | Forms | Hour and minute steppers.
+/// @needs theme core icon button icon_button number_input
+namespace plasma
+
+pub fn time_picker<Msg>(mut v: ui.View<Msg>, key: str, hour: i64, minute: i64, t: Theme, on_hour: |i64| -> Msg, on_minute: |i64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        number_input(mut v, "h", hour, 0, 23, t, on_hour)
+        strong(mut v, "sep", ":", t)
+        number_input(mut v, "m", minute, 0, 59, t, on_minute)
+    }
+}

@@ -1,0 +1,24 @@
+namespace cli
+
+test "resolve pulls in transitive needs once" {
+    let picked = resolve(["line_chart", "line_chart"])
+    let names = ""
+    for i in picked { names.push("${component_name(i)} ") }
+    assert names == "line_chart theme core chart_core "
+}
+
+test "every need is a real component" {
+    for i in 0..COMPONENT_COUNT {
+        for need in component_needs(i).split(" ") {
+            assert need.is_empty() || find(need) < COMPONENT_COUNT
+        }
+    }
+}
+
+test "embedded sources carry their headers" {
+    for i in 0..COMPONENT_COUNT {
+        let code = ""
+        component_source(i, mut code)
+        assert code.starts_with("/// @component ${component_name(i)} |")
+    }
+}

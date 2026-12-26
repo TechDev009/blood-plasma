@@ -1,0 +1,14 @@
+/// @component progress | Feedback | Linear progress bar.
+/// @needs theme core slider
+namespace plasma
+
+pub fn progress<Msg>(mut v: ui.View<Msg>, key: str, value: f32, width: f32, color: ui.Color, t: Theme) {
+    let track = t.muted
+    let at = unit(value)
+    v.canvas(key, ui.Size { w: width, h: 8.0 }) { ctx, _time =>
+        ctx.line(ui.canvas.Pt.new(4.0, 4.0), ui.canvas.Pt.new(width - 4.0, 4.0), ui.canvas.StrokeStyle { width: 8.0, ink: track, caps: ui.CAP_ROUND })
+        if at > 0.0 {
+            ctx.line(ui.canvas.Pt.new(4.0, 4.0), ui.canvas.Pt.new(4.0 + (width - 8.0) * at, 4.0), ui.canvas.StrokeStyle { width: 8.0, ink: color, caps: ui.CAP_ROUND })
+        }
+    }
+}

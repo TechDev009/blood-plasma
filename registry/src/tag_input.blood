@@ -1,0 +1,23 @@
+/// @component tag_input | Forms | Removable tags with a field to add more.
+/// @needs theme core icon button input
+namespace plasma
+
+/// The caller adds `draft` to `tags` on `add` and clears it.
+pub fn tag_input<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, tags: [str], draft: str, t: Theme, send: |move str| -> Msg, move add: Msg, on_remove: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        v.row("tags", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            for i in 0..tags.len() {
+                let chip = v.style(ui.Style { bg: .Some(t.muted), radius: 12.0, pad: ui.Insets.xy(10.0, 4.0) })
+                v.row_ix(i, ui.Box { w: .Hug, gap: 6.0, align: .Center, style: chip }) { mut v =>
+                    muted(mut v, "t", tags[i], t)
+                    v.row("x", ui.Box { w: .Hug }) { mut v => icon(mut v, "i", "x", 11.0, t.muted_fg) }
+                    v.on_click(on_remove(i))
+                }
+            }
+        }
+        v.row("add", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            input(mut v, "draft", "New tag", draft, 180.0, t, send)
+            button(mut v, "go", "Add", t, .Secondary, .Md, add.clone())
+        }
+    }
+}

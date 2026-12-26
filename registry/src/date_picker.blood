@@ -1,0 +1,10 @@
+/// @component date_picker | Forms | Field that opens a calendar.
+/// @needs theme core icon button calendar
+namespace plasma
+
+pub fn date_picker<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, year: i64, month: i64, day: i64, open: bool, t: Theme, move toggle_open: Msg, on_step: |i64| -> Msg, on_pick: |i64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        button_with_icon(mut v, "trigger", "calendar", "${month_name(month)} ${day}, ${year}", t, .Outline, toggle_open.clone())
+        if open { calendar(mut v, "cal", year, month, day, day, t, on_step, on_pick) }
+    }
+}

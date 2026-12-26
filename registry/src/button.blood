@@ -1,0 +1,73 @@
+/// @component button | Actions | Buttons in six variants and three sizes, with optional icon.
+/// @needs theme core icon
+namespace plasma
+
+@derive(Eq, Copy)
+pub enum Variant { Primary, Secondary, Outline, Ghost, Destructive, Link }
+
+@derive(Eq, Copy)
+pub enum Size { Sm, Md, Lg }
+
+/// Background, foreground and border of a variant.
+pub fn variant_colors(t: Theme, variant: Variant) -> (ui.Color, ui.Color, ui.Color) {
+    let clear = ui.Color.clear()
+    match variant {
+        .Primary => (t.primary, t.primary_fg, t.primary)
+        .Secondary => (t.muted, t.fg, t.muted)
+        .Outline => (t.bg, t.fg, t.input)
+        .Ghost => (clear, t.fg, clear)
+        .Destructive => (t.destructive, hex(0xffffff), t.destructive)
+        .Link => (clear, t.primary, clear)
+    }
+}
+
+pub fn height_of(size: Size) -> f32 {
+    match size {
+        .Sm => 28.0
+        .Md => 34.0
+        .Lg => 42.0
+    }
+}
+
+pub fn button_style<Msg>(mut v: ui.View<Msg>, t: Theme, variant: Variant, size: Size) -> ui.StyleId {
+    let (bg, fg, border) = variant_colors(t, variant)
+    let base = if variant == .Ghost || variant == .Link || variant == .Outline { t.bg } else { bg }
+    let tint = if variant == .Ghost || variant == .Link || variant == .Outline { t.fg } else { t.bg }
+    let pt = if size == .Sm { 12.0 } else { 13.0 }
+    v.style(ui.Style {
+        bg: .Some(bg)
+        color: .Some(fg)
+        border: .Some(border)
+        border_w: 1.0
+        radius: t.radius
+        font: ui.Font.sized(pt, ui.FACE_MEDIUM)
+        text_align: .Some(.Center)
+        hover_bg: .Some(ui.Color.over_srgb(base, tint, 0.1))
+        pressed_bg: .Some(ui.Color.over_srgb(base, tint, 0.2))
+    })
+}
+
+/// Width that fits `label` with side padding, with slack for browser font metrics.
+pub fn label_width<Msg>(mut v: ui.View<Msg>, label: str, size: f32, pad: f32) -> f32 {
+    v.measure_text(label, ui.Font.sized(size, ui.FACE_MEDIUM)) * 1.12 + pad * 2.0
+}
+
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: Theme, variant: Variant, size: Size, move msg: Msg) {
+    let st = button_style(mut v, t, variant, size)
+    let pad = if size == .Lg { 22.0 } else if size == .Sm { 10.0 } else { 14.0 }
+    let width = label_width(mut v, label, 13.0, pad)
+    v.button_box(key, label, .Fixed { pt: width }, .Fixed { pt: height_of(size) }, st, move msg)
+}
+
+/// A button with a leading icon.
+pub fn button_with_icon<Msg>(mut v: ui.View<Msg>, key: str, name: str, label: str, t: Theme, variant: Variant, move msg: Msg) {
+    let (_, fg, _) = variant_colors(t, variant)
+    let st = button_style(mut v, t, variant, .Md)
+    let width = label_width(mut v, label, 13.0, 14.0) + 22.0
+    v.row(key, ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: 34.0 }, gap: 6.0, align: .Center, justify: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 15.0, fg)
+        let ts = ink(mut v, 13.0, ui.FACE_MEDIUM, fg)
+        v.text("label", label, ts)
+    }
+    v.on_click(move msg)
+}

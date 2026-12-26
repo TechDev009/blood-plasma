@@ -1,0 +1,26 @@
+/// @component scatter_chart | Charts | Points on two axes, optionally sized as bubbles.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `sizes` may be empty for a plain scatter; otherwise it scales each point.
+pub fn scatter_chart<Msg>(mut v: ui.View<Msg>, key: str, xs: [f32], ys: [f32], sizes: [f32], width: f32, height: f32, t: Theme) {
+    let n = if xs.len() < ys.len() { xs.len() } else { ys.len() }
+    if n == 0 { return }
+    let max_x = nice_max(peak(xs))
+    let max_y = nice_max(peak(ys))
+    let big = peak(sizes)
+    let labels: Vec<str> = []
+    for i in 0..5u64 { labels.push(number_text(max_x * (i.to_f32() + 0.5) / 5.0)) }
+    let none: Vec<str> = []
+    let color = t.chart1
+    chart_frame(mut v, key, labels, none, max_y, width, height, t) { ctx =>
+        for i in 0..n {
+            let p = ui.canvas.Pt.new((width - 16.0) * xs[i] / max_x + 8.0, height - (height - 16.0) * ys[i] / max_y - 8.0)
+            if sizes.len() > i && big > 0.0 {
+                dot(mut ctx, p, 8.0 + 30.0 * sizes[i] / big, t.series(i).with_alpha(0.55))
+            } else {
+                dot(mut ctx, p, 7.0, color.with_alpha(0.8))
+            }
+        }
+    }
+}

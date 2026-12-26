@@ -1,0 +1,8 @@
+/.blood/
+/target/
+/dist/
+.fcg/
+*.wasm
+.DS_Store
+site/catalog.json
+.claude/

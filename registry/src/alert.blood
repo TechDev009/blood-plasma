@@ -1,0 +1,15 @@
+/// @component alert | Feedback | Inline message with an icon, title and detail.
+/// @needs theme core icon toast
+namespace plasma
+
+pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: Tone, t: Theme) {
+    let color = tone_color(t, tone)
+    let st = v.style(ui.Style { border: .Some(if tone == .Neutral { t.border } else { color.with_alpha(0.45) }), border_w: 1.0, radius: t.radius, pad: ui.Insets.all(12.0) })
+    v.row(key, ui.Box { gap: 10.0, style: st }) { mut v =>
+        icon(mut v, "icon", tone_icon(tone), 17.0, color)
+        v.col("text", ui.Box { gap: 4.0 }) { mut v =>
+            strong(mut v, "title", title, t)
+            muted(mut v, "detail", detail, t)
+        }
+    }
+}

@@ -1,0 +1,85 @@
+namespace gallery
+
+/// One slot per component, so every demo keeps its own state.
+pub struct State {
+    pub page: u64 = 0
+    pub light: bool = false
+    pub single: bool = false
+    pub palette: u64 = 0
+    pub picks: Vec<u64> = []
+    pub flags: Vec<u64> = []
+    pub xs: Vec<f32> = []
+    pub ys: Vec<f32> = []
+    pub texts: Vec<str> = []
+    pub tags: Vec<str> = []
+    pub sent: Vec<str> = []
+    pub table: plasma.TableState = plasma.TableState {}
+}
+
+pub enum Msg {
+    Page(u64)
+    Set(u64, u64)
+    Flip(u64)
+    Float(u64, f32)
+    Range(u64, f32, f32)
+    Text(u64, str)
+    Table(plasma.TableEvent)
+    AddTag(u64)
+    DropTag(u64)
+    Send(u64)
+    Light
+    Palette(u64)
+    Noop
+}
+
+pub fn State.new() -> State {
+    let s = State {}
+    for _ in 0..DEMO_COUNT {
+        s.picks.push(0)
+        s.flags.push(0)
+        s.xs.push(0.35)
+        s.ys.push(0.75)
+        s.texts.push("")
+    }
+    s.tags.push("blood")
+    s.tags.push("ui")
+    s.sent.push("Is the chart ready?")
+    s.sent.push("Shipping it now.")
+    s
+}
+
+pub fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Page(p) => s.page = p
+        .Set(c, x) => s.picks[c] = x
+        .Flip(c) => s.flags[c] = if s.flags[c] == 0 { 1 } else { 0 }
+        .Float(c, x) => s.xs[c] = x
+        .Range(c, a, b) => {
+            s.xs[c] = a
+            s.ys[c] = b
+        }
+        .Text(c, value) => s.texts[c] = value
+        .Table(event) => s.table.apply(event)
+        .AddTag(c) => {
+            if !s.texts[c].is_empty() {
+                s.tags.push(s.texts[c].clone())
+                s.texts[c] = ""
+            }
+        }
+        .DropTag(i) => {
+            let kept: Vec<str> = []
+            for k in 0..s.tags.len() { if k != i { kept.push(s.tags[k].clone()) } }
+            s.tags = kept
+        }
+        .Send(c) => {
+            if !s.texts[c].is_empty() {
+                s.sent.push(s.texts[c].clone())
+                s.texts[c] = ""
+            }
+        }
+        .Light => s.light = !s.light
+        .Palette(p) => s.palette = p
+        .Noop => {}
+    }
+    move cmds
+}

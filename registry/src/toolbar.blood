@@ -1,0 +1,12 @@
+/// @component toolbar | Actions | Row of icon actions with one active.
+/// @needs theme core icon toggle
+namespace plasma
+
+pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, names: [str], active: u64, t: Theme, on_pick: |u64| -> Msg) {
+    let st = surface(mut v, t, 4.0)
+    v.row(key, ui.Box { w: .Hug, gap: 2.0, style: st }) { mut v =>
+        for i in 0..names.len() {
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v => toggle(mut v, "t", names[i], i == active, t, on_pick(i)) }
+        }
+    }
+}

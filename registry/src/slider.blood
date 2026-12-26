@@ -1,0 +1,30 @@
+/// @component slider | Forms | Drag to pick a value between 0 and 1.
+/// @needs theme core
+namespace plasma
+
+/// Paints the track, the filled part from `from` to `to`, and a thumb at each end given.
+pub fn slider_track<Msg>(mut v: ui.View<Msg>, key: str, from: f32, to: f32, two_thumbs: bool, width: f32, t: Theme) {
+    let track = t.muted
+    let fill = t.primary
+    let thumb = t.bg
+    v.canvas(key, ui.Size { w: width, h: 20.0 }) { ctx, _time =>
+        let usable = width - 16.0
+        let a = ui.canvas.Pt.new(8.0 + usable * from, 10.0)
+        let b = ui.canvas.Pt.new(8.0 + usable * to, 10.0)
+        ctx.line(ui.canvas.Pt.new(8.0, 10.0), ui.canvas.Pt.new(width - 8.0, 10.0), ui.canvas.StrokeStyle { width: 6.0, ink: track, caps: ui.CAP_ROUND })
+        ctx.line(a, b, ui.canvas.StrokeStyle { width: 6.0, ink: fill, caps: ui.CAP_ROUND })
+        ctx.line(b, ui.canvas.Pt.new(b.x + 0.01, b.y), ui.canvas.StrokeStyle { width: 16.0, ink: fill, caps: ui.CAP_ROUND })
+        ctx.line(b, ui.canvas.Pt.new(b.x + 0.01, b.y), ui.canvas.StrokeStyle { width: 11.0, ink: thumb, caps: ui.CAP_ROUND })
+        if two_thumbs {
+            ctx.line(a, ui.canvas.Pt.new(a.x + 0.01, a.y), ui.canvas.StrokeStyle { width: 16.0, ink: fill, caps: ui.CAP_ROUND })
+            ctx.line(a, ui.canvas.Pt.new(a.x + 0.01, a.y), ui.canvas.StrokeStyle { width: 11.0, ink: thumb, caps: ui.CAP_ROUND })
+        }
+    }
+}
+
+pub fn unit(x: f32) -> f32 { if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x } }
+
+pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, value: f32, width: f32, t: Theme, on_change: |f32| -> Msg) {
+    slider_track(mut v, key, 0.0, unit(value), false, width, t)
+    v.on_drag() { ev => .Some(on_change(unit(ev.ratio_x()))) }
+}

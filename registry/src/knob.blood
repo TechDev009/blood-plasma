@@ -1,0 +1,21 @@
+/// @component knob | Forms | Rotary control; drag up or down.
+/// @needs theme core slider
+namespace plasma
+
+pub fn knob<Msg>(mut v: ui.View<Msg>, key: str, value: f32, t: Theme, on_change: |f32| -> Msg) {
+    let at = unit(value)
+    let track = t.muted
+    let fill = t.primary
+    let needle = t.fg
+    v.canvas(key, ui.Size { w: 72.0, h: 72.0 }) { ctx, _time =>
+        let c = ui.canvas.Pt.new(36.0, 36.0)
+        let start: f32 = 2.3561945
+        let sweep: f32 = 4.712389
+        ctx.arc(c, 30.0, start, start + sweep, ui.canvas.StrokeStyle { width: 6.0, ink: track, caps: ui.CAP_ROUND })
+        if at > 0.0 { ctx.arc(c, 30.0, start, start + sweep * at, ui.canvas.StrokeStyle { width: 6.0, ink: fill, caps: ui.CAP_ROUND }) }
+        let angle = start + sweep * at
+        let tip = ui.canvas.Pt.new(36.0 + 18.0 * std.f32.cos(angle), 36.0 + 18.0 * std.f32.sin(angle))
+        ctx.line(c, tip, ui.canvas.StrokeStyle { width: 3.0, ink: needle, caps: ui.CAP_ROUND })
+    }
+    v.on_drag() { ev => .Some(on_change(unit(1.0 - (ev.y - ev.rect.y) / ev.rect.h))) }
+}

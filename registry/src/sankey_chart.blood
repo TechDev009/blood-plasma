@@ -1,0 +1,46 @@
+/// @component sankey_chart | Charts | Flows from sources to targets.
+/// @needs theme core chart_core
+namespace plasma
+
+/// Flow `i` runs from `from[i]` (a left index) to `to[i]` (a right index) with `amount[i]`.
+pub fn sankey_chart<Msg>(mut v: ui.View<Msg>, key: str, left: [str], right: [str], from: [u64], to: [u64], amount: [f32], width: f32, height: f32, t: Theme) {
+    let sum = total(amount)
+    if !(sum > 0.0) { return }
+    let mid = width - 200.0
+    v.row(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        v.col("left", ui.Box { w: .Fixed { pt: 80.0 }, h: .Fixed { pt: height }, justify: .SpaceAround, align: .End }) { mut v =>
+            for i in 0..left.len() { v.row_ix(i, ui.Box { w: .Hug }) { mut v => muted(mut v, "t", left[i], t) } }
+        }
+        v.canvas("flows", ui.Size { w: mid, h: height }) { ctx, _time =>
+            let gap: f32 = 8.0
+            let groups = if left.len() > right.len() { left.len() } else { right.len() }
+            let scale = (height - gap * (groups - 1).to_f32()) / sum
+            let used_right: Vec<f32> = []
+            let tops: Vec<f32> = []
+            let y: f32 = 0.0
+            for r in 0..right.len() {
+                tops.push(y)
+                used_right.push(0.0)
+                for i in 0..amount.len() { if to[i] == r { y += amount[i] * scale } }
+                y += gap
+            }
+            let ly: f32 = 0.0
+            for l in 0..left.len() {
+                for i in 0..amount.len() {
+                    if from[i] != l { continue }
+                    let thick = amount[i] * scale
+                    let r = to[i]
+                    let a = ui.canvas.Pt.new(0.0, ly + thick * 0.5)
+                    let b = ui.canvas.Pt.new(mid, tops[r] + used_right[r] + thick * 0.5)
+                    ctx.cubic_bezier(a, ui.canvas.Pt.new(mid * 0.5, a.y), ui.canvas.Pt.new(mid * 0.5, b.y), b, block_style(thick, t.series(l).with_alpha(0.45)))
+                    ly += thick
+                    used_right[r] = used_right[r] + thick
+                }
+                ly += gap
+            }
+        }
+        v.col("right", ui.Box { w: .Fixed { pt: 80.0 }, h: .Fixed { pt: height }, justify: .SpaceAround }) { mut v =>
+            for i in 0..right.len() { v.row_ix(i, ui.Box { w: .Hug }) { mut v => muted(mut v, "t", right[i], t) } }
+        }
+    }
+}

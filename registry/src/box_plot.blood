@@ -1,0 +1,30 @@
+/// @component box_plot | Charts | Minimum, quartiles, median and maximum.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `stats` holds min, q1, median, q3, max for each label.
+pub fn box_plot<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], stats: [f32], width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || stats.len() < n * 5 { return }
+    let max = nice_max(peak(stats))
+    let tips: Vec<str> = []
+    for i in 0..n { tips.push("${labels[i]}  median ${number_text(stats[i * 5 + 2])}  range ${number_text(stats[i * 5])} to ${number_text(stats[i * 5 + 4])}") }
+    let color = t.chart1
+    let edge = t.fg
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        let scale = (height - 2.0) / max
+        for i in 0..n {
+            let x = step * (i.to_f32() + 0.5)
+            let half = step * 0.25
+            ctx.line(ui.canvas.Pt.new(x, height - stats[i * 5] * scale), ui.canvas.Pt.new(x, height - stats[i * 5 + 4] * scale), block_style(1.0, edge))
+            for k in [0u64, 4u64] {
+                let y = height - stats[i * 5 + k] * scale
+                ctx.line(ui.canvas.Pt.new(x - half * 0.6, y), ui.canvas.Pt.new(x + half * 0.6, y), block_style(1.5, edge))
+            }
+            fill_rect(mut ctx, x - half, height - stats[i * 5 + 3] * scale, half * 2.0, (stats[i * 5 + 3] - stats[i * 5 + 1]) * scale, color)
+            let mid = height - stats[i * 5 + 2] * scale
+            ctx.line(ui.canvas.Pt.new(x - half, mid), ui.canvas.Pt.new(x + half, mid), block_style(2.0, edge))
+        }
+    }
+}

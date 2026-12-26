@@ -1,0 +1,27 @@
+/// @component table | Data display | Plain table with a header row.
+/// @needs theme core separator
+namespace plasma
+
+/// `cells` is row-major and `widths` gives each column's width.
+pub fn table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], cells: [str], widths: [f32], t: Theme) {
+    if headers.is_empty() { return }
+    let cols = headers.len()
+    let frame = surface(mut v, t, 4.0)
+    v.col(key, ui.Box { w: .Hug, style: frame }) { mut v =>
+        v.row("head", ui.Box { w: .Hug, h: .Fixed { pt: 32.0 }, align: .Center }) { mut v =>
+            for c in 0..cols {
+                v.row_ix(c, ui.Box { w: .Fixed { pt: widths[c] }, pad: ui.Insets.xy(8.0, 0.0) }) { mut v => muted(mut v, "h", headers[c], t) }
+            }
+        }
+        for r in 0..cells.len() / cols {
+            v.col_ix(r, ui.Box { w: .Hug }) { mut v =>
+                separator(mut v, "line", t)
+                v.row("cells", ui.Box { w: .Hug, h: .Fixed { pt: 36.0 }, align: .Center }) { mut v =>
+                    for c in 0..cols {
+                        v.row_ix(c, ui.Box { w: .Fixed { pt: widths[c] }, pad: ui.Insets.xy(8.0, 0.0) }) { mut v => body(mut v, "c", cells[r * cols + c], t) }
+                    }
+                }
+            }
+        }
+    }
+}

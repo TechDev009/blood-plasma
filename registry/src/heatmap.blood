@@ -1,0 +1,35 @@
+/// @component heatmap | Charts | Grid of cells shaded by value.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `values` is row-major, `rows.len()` by `cols.len()`.
+pub fn heatmap<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], cols: [str], values: [f32], cell: f32, t: Theme) {
+    if rows.is_empty() || cols.is_empty() || values.len() < rows.len() * cols.len() { return }
+    let top = peak(values)
+    let max = if top > 0.0 { top } else { 1.0 }
+    v.col(key, ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
+        let tip = ""
+        for r in 0..rows.len() {
+            v.row_ix(r, ui.Box { w: .Hug, gap: 3.0, align: .Center }) { mut v =>
+                v.row("l", ui.Box { w: .Fixed { pt: 36.0 }, justify: .End, pad: ui.Insets { right: 4.0 } }) { mut v => muted(mut v, "t", rows[r], t) }
+                for c in 0..cols.len() {
+                    let x = values[r * cols.len() + c]
+                    let st = v.style(ui.Style { bg: .Some(t.chart1.with_alpha(0.08 + 0.92 * x / max)), radius: 4.0, hover_bg: .Some(t.fg) })
+                    v.col_ix(c, ui.Box { w: .Fixed { pt: cell }, h: .Fixed { pt: cell }, style: st }) { mut v =>
+                        if v.hover_within(v.scope_id()) { tip = "${rows[r]} ${cols[c]}: ${number_text(x)}" }
+                        v.space()
+                    }
+                }
+            }
+        }
+        v.row("x", ui.Box { w: .Hug, gap: 3.0, pad: ui.Insets { left: 39.0 } }) { mut v =>
+            for c in 0..cols.len() {
+                v.row_ix(c, ui.Box { w: .Fixed { pt: cell }, justify: .Center }) { mut v =>
+                    let st = ink(mut v, 9.0, ui.FACE_REGULAR, t.muted_fg)
+                    v.text("t", cols[c], st)
+                }
+            }
+        }
+        muted(mut v, "tip", if tip.is_empty() { "Hover for values" } else { tip }, t)
+    }
+}

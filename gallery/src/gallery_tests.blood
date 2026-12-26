@@ -1,0 +1,52 @@
+namespace gallery
+
+priv fn render(page: u64, open: bool, light: bool) -> u64 {
+    let s = State.new()
+    s.single = true
+    s.page = page
+    s.light = light
+    if open {
+        s.flags[page] = 1
+        s.picks[page] = 1
+        s.texts[page] = "a"
+    }
+    let w = ui.Scene.open<Msg>(8192, 1100.0, 760.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+    w.slab.v.decl.len()
+}
+
+test "every demo renders, closed and open, dark and light" {
+    for i in 0..DEMO_COUNT {
+        assert render(i, false, false) > 3
+        assert render(i, true, true) > 3
+    }
+}
+
+test "no demo drops canvas strokes or repeats a sibling key" {
+    let bad = ""
+    for i in 0..DEMO_COUNT {
+        let s = State.new()
+        s.single = true
+        s.page = i
+        s.flags[i] = 1
+        let w = ui.Scene.open<Msg>(8192, 1100.0, 760.0)
+        let sh = ui.FakeShell {}
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        for found in ui.lint_layout(w, ui.LayoutLintConfig {}) {
+            if found.rule is .CanvasOverflow || found.rule is .DuplicateSiblingKey {
+                bad.push("${demo_name(i)}: ${found.detail}\n")
+            }
+        }
+    }
+    dbg(bad.clone())
+    assert bad.is_empty()
+}
+
+test "the full app renders with its sidebar" {
+    let s = State.new()
+    let w = ui.Scene.open<Msg>(8192, 1100.0, 760.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+    assert w.slab.v.decl.len() > 200
+}

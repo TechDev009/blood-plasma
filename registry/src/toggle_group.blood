@@ -1,0 +1,16 @@
+/// @component toggle_group | Actions | Icon toggles where any number can be on, as a bit mask.
+/// @needs theme core toggle
+namespace plasma
+
+/// Bit `i` of `mask` is on when item `i` is pressed. `on_change` receives the new mask.
+pub fn toggle_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], mask: u64, t: Theme, on_change: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        for i in 0..names.len() {
+            let bit: u64 = 1 << i
+            let on = mask & bit != 0
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                toggle(mut v, "t", names[i], on, t, on_change(if on { mask - bit } else { mask + bit }))
+            }
+        }
+    }
+}

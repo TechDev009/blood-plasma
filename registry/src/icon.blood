@@ -1,0 +1,134 @@
+/// @component icon | Icons | Stroke icons drawn on a canvas, identical on desktop and web.
+/// @needs theme icons
+namespace plasma
+
+priv const TAU: f32 = 6.2831855
+
+priv struct Cursor { at: u64 = 0 }
+
+priv fn number(s: str, mut c: Cursor) -> f32 {
+    let n = s.len()
+    loop {
+        if c.at >= n || s.byte(c.at) != 32 { break }
+        c.at += 1
+    }
+    let sign: f32 = 1.0
+    if c.at < n && s.byte(c.at) == 45 {
+        sign = -1.0
+        c.at += 1
+    }
+    let value: f32 = 0.0
+    let scale: f32 = 0.0
+    loop {
+        if c.at >= n { break }
+        let b = s.byte(c.at)
+        if b == 46 {
+            scale = 1.0
+        } else if b >= 48 && b <= 57 {
+            value = value * 10.0 + (b - 48).to_u64().to_f32()
+            scale *= 10.0
+        } else {
+            break
+        }
+        c.at += 1
+    }
+    if scale > 1.0 { value /= scale }
+    sign * value
+}
+
+priv fn point(s: str, mut c: Cursor, ox: f32, oy: f32, k: f32) -> ui.canvas.Pt {
+    let x = number(s, mut c)
+    let y = number(s, mut c)
+    ui.canvas.Pt.new(ox + x * k, oy + y * k)
+}
+
+priv fn rounded_rect(mut ctx: ui.canvas.Ctx, x: f32, y: f32, w: f32, h: f32, r: f32, st: ui.canvas.StrokeStyle) {
+    ctx.line(ui.canvas.Pt.new(x + r, y), ui.canvas.Pt.new(x + w - r, y), st)
+    ctx.line(ui.canvas.Pt.new(x + w, y + r), ui.canvas.Pt.new(x + w, y + h - r), st)
+    ctx.line(ui.canvas.Pt.new(x + w - r, y + h), ui.canvas.Pt.new(x + r, y + h), st)
+    ctx.line(ui.canvas.Pt.new(x, y + h - r), ui.canvas.Pt.new(x, y + r), st)
+    if r > 0.0 {
+        ctx.arc(ui.canvas.Pt.new(x + w - r, y + r), r, TAU * 0.75, TAU, st)
+        ctx.arc(ui.canvas.Pt.new(x + w - r, y + h - r), r, 0.0, TAU * 0.25, st)
+        ctx.arc(ui.canvas.Pt.new(x + r, y + h - r), r, TAU * 0.25, TAU * 0.5, st)
+        ctx.arc(ui.canvas.Pt.new(x + r, y + r), r, TAU * 0.5, TAU * 0.75, st)
+    }
+}
+
+/// Strokes a path written in the icon mini-language on a 24x24 grid, scaled by `k` from `(ox, oy)`.
+///
+/// `M x y` move, `L x y` line, `Q cx cy x y` and `C ax ay bx by x y` curves, `Z` close,
+/// `O cx cy r` circle, `A cx cy r from to` arc in degrees, `R x y w h r` rounded rectangle.
+pub fn stroke_path(mut ctx: ui.canvas.Ctx, path: str, ox: f32, oy: f32, k: f32, st: ui.canvas.StrokeStyle) {
+    let c = Cursor {}
+    let pen = ui.canvas.Pt.new(ox, oy)
+    let first = pen
+    let op: u8 = 0
+    loop {
+        if c.at >= path.len() { break }
+        let b = path.byte(c.at)
+        if b == 32 {
+            c.at += 1
+            continue
+        }
+        if b >= 65 && b <= 90 {
+            op = b
+            c.at += 1
+        }
+        if op == 77 {
+            pen = point(path, mut c, ox, oy, k)
+            first = pen
+            op = 76
+        } else if op == 76 {
+            let to = point(path, mut c, ox, oy, k)
+            ctx.line(pen, to, st)
+            pen = to
+        } else if op == 81 {
+            let ctrl = point(path, mut c, ox, oy, k)
+            let to = point(path, mut c, ox, oy, k)
+            ctx.quad_bezier(pen, ctrl, to, st)
+            pen = to
+        } else if op == 67 {
+            let a = point(path, mut c, ox, oy, k)
+            let bb = point(path, mut c, ox, oy, k)
+            let to = point(path, mut c, ox, oy, k)
+            ctx.cubic_bezier(pen, a, bb, to, st)
+            pen = to
+        } else if op == 90 {
+            ctx.line(pen, first, st)
+            pen = first
+            op = 0
+        } else if op == 79 {
+            let at = point(path, mut c, ox, oy, k)
+            let r = number(path, mut c) * k
+            ctx.arc(at, r, 0.0, TAU, st)
+            op = 0
+        } else if op == 65 {
+            let at = point(path, mut c, ox, oy, k)
+            let r = number(path, mut c) * k
+            let from = number(path, mut c) * TAU / 360.0
+            let to = number(path, mut c) * TAU / 360.0
+            ctx.arc(at, r, from, to, st)
+            op = 0
+        } else if op == 82 {
+            let at = point(path, mut c, ox, oy, k)
+            let w = number(path, mut c) * k
+            let h = number(path, mut c) * k
+            let r = number(path, mut c) * k
+            rounded_rect(mut ctx, at.x, at.y, w, h, r, st)
+            op = 0
+        } else {
+            break
+        }
+    }
+}
+
+/// Draws the icon `name` (see `ICONS`) at `size` points.
+pub fn icon<Msg>(mut v: ui.View<Msg>, key: str, name: str, size: f32, color: ui.Color) {
+    let path = icon_path(name)
+    let k = size / 24.0
+    let width = if size < 20.0 { 1.4 } else { 2.0 * k }
+    v.canvas(key, ui.Size { w: size, h: size }) { ctx, _time =>
+        stroke_path(mut ctx, path, 0.0, 0.0, k, ui.canvas.StrokeStyle { width, ink: color, caps: ui.CAP_ROUND })
+    }
+}

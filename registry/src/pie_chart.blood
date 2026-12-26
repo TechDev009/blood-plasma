@@ -1,0 +1,42 @@
+/// @component pie_chart | Charts | Pie and donut with legend.
+/// @needs theme core chart_core
+namespace plasma
+
+/// Slices clockwise from twelve o'clock. `hole` is the inner share of the radius, 0 for a pie.
+pub fn wedges<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], size: f32, hole: f32, t: Theme) {
+    let sum = total(values)
+    if !(sum > 0.0) { return }
+    v.canvas(key, ui.Size { w: size, h: size }) { ctx, _time =>
+        let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+        let outer = size * 0.5 - 1.0
+        let thick = outer * (1.0 - hole)
+        let at: f32 = -1.5707964
+        for i in 0..values.len() {
+            if !(values[i] > 0.0) { continue }
+            let sweep = TURN * values[i] / sum
+            ctx.arc(c, outer - thick * 0.5, at, at + sweep - (if values.len() > 1 { 0.015 } else { 0.0 }), block_style(thick, t.series(i)))
+            at += sweep
+        }
+    }
+}
+
+pub fn pie_legend<Msg>(mut v: ui.View<Msg>, key: str, names: [str], values: [f32], t: Theme) {
+    let sum = total(values)
+    v.col(key, ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        for i in 0..names.len() {
+            if i >= values.len() { break }
+            v.row_ix(i, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
+                swatch(mut v, "s", 9.0, t.series(i))
+                body(mut v, "n", names[i], t)
+                muted(mut v, "p", "${std.f32.round(values[i] * 100.0 / (if sum > 0.0 { sum } else { 1.0 })).to_i64()}%", t)
+            }
+        }
+    }
+}
+
+pub fn pie_chart<Msg>(mut v: ui.View<Msg>, key: str, names: [str], values: [f32], size: f32, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 18.0, align: .Center }) { mut v =>
+        wedges(mut v, "pie", values, size, 0.0, t)
+        pie_legend(mut v, "legend", names, values, t)
+    }
+}

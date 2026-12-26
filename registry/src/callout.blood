@@ -1,0 +1,11 @@
+/// @component callout | Feedback | Quoted note with a colored edge.
+/// @needs theme core icon toast
+namespace plasma
+
+pub fn callout<Msg>(mut v: ui.View<Msg>, key: str, text: str, tone: Tone, t: Theme) {
+    v.row(key, ui.Box { gap: 10.0, align: .Center }) { mut v =>
+        let edge = v.style(ui.Style { bg: .Some(tone_color(t, tone)), radius: 2.0 })
+        v.rect("edge", ui.Box { w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 34.0 }, style: edge })
+        muted(mut v, "text", text, t)
+    }
+}

@@ -1,0 +1,37 @@
+/// @component histogram | Charts | Distribution of raw samples in equal bins.
+/// @needs theme core chart_core
+namespace plasma
+
+pub fn histogram<Msg>(mut v: ui.View<Msg>, key: str, samples: [f32], bins: u64, width: f32, height: f32, t: Theme) {
+    if samples.is_empty() || bins == 0 { return }
+    let lo = samples[0]
+    let hi = samples[0]
+    for i in 0..samples.len() {
+        if samples[i] < lo { lo = samples[i] }
+        if samples[i] > hi { hi = samples[i] }
+    }
+    let span = if hi > lo { hi - lo } else { 1.0 }
+    let counts: Vec<f32> = []
+    for _ in 0..bins { counts.push(0.0) }
+    for i in 0..samples.len() {
+        let at = ((samples[i] - lo) / span * bins.to_f32()).to_u64()
+        let b = if at < bins { at } else { bins - 1 }
+        counts[b] = counts[b] + 1.0
+    }
+    let labels: Vec<str> = []
+    let tips: Vec<str> = []
+    for b in 0..bins {
+        let from = lo + span * b.to_f32() / bins.to_f32()
+        labels.push(number_text(std.f32.round(from)))
+        tips.push("from ${number_text(from)}: ${number_text(counts[b])} samples")
+    }
+    let max = nice_max(peak(counts))
+    let color = t.chart3
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / bins.to_f32()
+        for b in 0..bins {
+            let h = (height - 2.0) * counts[b] / max
+            fill_rect(mut ctx, step * b.to_f32() + 0.5, height - h, step - 1.0, h, color)
+        }
+    }
+}

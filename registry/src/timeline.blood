@@ -1,0 +1,23 @@
+/// @component timeline | Data display | Dated events down a line.
+/// @needs theme core
+namespace plasma
+
+pub fn timeline<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], details: [str], done: u64, t: Theme) {
+    v.col(key, ui.Box { w: .Hug }) { mut v =>
+        for i in 0..titles.len() {
+            v.row_ix(i, ui.Box { w: .Hug, gap: 12.0 }) { mut v =>
+                v.col("rail", ui.Box { w: .Fixed { pt: 12.0 }, align: .Center, gap: 2.0 }) { mut v =>
+                    swatch(mut v, "dot", 10.0, if i < done { t.primary } else { t.input })
+                    if i + 1 < titles.len() {
+                        let line = v.style(ui.Style { bg: .Some(t.border) })
+                        v.rect("line", ui.Box { w: .Fixed { pt: 2.0 }, h: .Fixed { pt: 34.0 }, style: line })
+                    }
+                }
+                v.col("text", ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+                    strong(mut v, "title", titles[i], t)
+                    muted(mut v, "detail", details[i], t)
+                }
+            }
+        }
+    }
+}

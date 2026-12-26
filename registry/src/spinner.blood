@@ -1,0 +1,11 @@
+/// @component spinner | Feedback | Rotating arc for pending work.
+/// @needs theme
+namespace plasma
+
+pub fn spinner<Msg>(mut v: ui.View<Msg>, key: str, size: f32, color: ui.Color) {
+    v.canvas(key, ui.Size { w: size, h: size }) { ctx, time =>
+        let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+        let turn = time.cycle_ms(900) * 6.2831855
+        ctx.arc(c, size * 0.4, turn, turn + 4.3, ui.canvas.StrokeStyle { width: size * 0.11, ink: color, caps: ui.CAP_ROUND })
+    }
+}

@@ -1,0 +1,24 @@
+/// @component tabs | Navigation | Underlined tab bar.
+/// @needs theme core
+namespace plasma
+
+pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, t: Theme, on_pick: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        for i in 0..labels.len() {
+            let on = i == selected
+            let width = v.measure_text(labels[i], ui.Font.sized(13.0, ui.FACE_MEDIUM)) * 1.12 + 24.0
+            v.col_ix(i, ui.Box { w: .Fixed { pt: width }, gap: 4.0 }) { mut v =>
+                let st = v.style(ui.Style {
+                    color: .Some(if on { t.fg } else { t.muted_fg })
+                    hover_bg: .Some(t.muted)
+                    radius: t.radius - 2.0
+                    font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+                    text_align: .Some(.Center)
+                })
+                v.button_box("t", labels[i], .Fixed { pt: width }, .Fixed { pt: 30.0 }, st, on_pick(i))
+                let line = v.style(ui.Style { bg: .Some(if on { t.primary } else { ui.Color.clear() }) })
+                v.rect("line", ui.Box { h: .Fixed { pt: 2.0 }, style: line })
+            }
+        }
+    }
+}

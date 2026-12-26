@@ -1,0 +1,220 @@
+namespace gallery
+
+pub fn demo_line_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.line_chart(mut v, "a", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [186.0, 305.0, 237.0, 73.0, 209.0, 214.0, 80.0, 200.0, 120.0, 190.0, 130.0, 140.0], 2, true, 460.0, 200.0, t)
+        plasma.legend(mut v, "l", ["Desktop", "Mobile"], t)
+    }
+}
+
+pub fn demo_area_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.area_chart(mut v, "a", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"], [40.0, 62.0, 55.0, 91.0, 72.0, 110.0, 138.0], 460.0, 200.0, t)
+    }
+}
+
+pub fn demo_bar_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.segmented_control(mut v, "m", ["Grouped", "Stacked"], s.picks[c], t, { i => Msg.Set(c, i) })
+        plasma.bar_chart(mut v, "a", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [186.0, 305.0, 237.0, 73.0, 209.0, 214.0, 80.0, 200.0, 120.0, 190.0, 130.0, 140.0], 2, s.picks[c] == 1, 460.0, 200.0, t)
+    }
+}
+
+pub fn demo_horizontal_bar_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.horizontal_bar_chart(mut v, "a", ["Chrome", "Safari", "Firefox", "Edge", "Other"], [275.0, 200.0, 187.0, 173.0, 90.0], 440.0, t)
+    }
+}
+
+pub fn demo_histogram(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        let samples: Vec<f32> = []
+        for i in 0..160u64 { samples.push(((i * 37 % 41 + i * 17 % 29 + i * 11 % 23) * 2).to_f32()) }
+        plasma.histogram(mut v, "a", samples, 10, 460.0, 200.0, t)
+    }
+}
+
+pub fn demo_scatter_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.segmented_control(mut v, "m", ["Scatter", "Bubble"], s.picks[c], t, { i => Msg.Set(c, i) })
+        let sizes: Vec<f32> = []
+        if s.picks[c] == 1 { for i in 0..9u64 { sizes.push(((i * 7) % 9 + 1).to_f32()) } }
+        plasma.scatter_chart(mut v, "a", [12.0, 25.0, 31.0, 44.0, 52.0, 63.0, 70.0, 84.0, 91.0], [30.0, 22.0, 48.0, 41.0, 66.0, 58.0, 82.0, 74.0, 95.0], sizes, 440.0, 200.0, t)
+    }
+}
+
+pub fn demo_combo_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.combo_chart(mut v, "a", ["Q1", "Q2", "Q3", "Q4"], [120.0, 180.0, 150.0, 240.0], [90.0, 130.0, 170.0, 210.0], 440.0, 200.0, t)
+    }
+}
+
+pub fn demo_waterfall_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.waterfall_chart(mut v, "a", ["Start", "Sales", "Refunds", "Costs", "Grants", "Tax"], [120.0, 80.0, -30.0, -55.0, 40.0, -25.0], 460.0, 200.0, t)
+    }
+}
+
+pub fn demo_candlestick_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.candlestick_chart(mut v, "a", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], [
+            40.0, 52.0, 36.0, 48.0, 48.0, 61.0, 45.0, 58.0, 58.0, 63.0, 49.0, 51.0, 51.0, 57.0, 42.0, 45.0,
+            45.0, 68.0, 44.0, 66.0, 66.0, 74.0, 60.0, 70.0, 70.0, 79.0, 65.0, 76.0,
+        ], 460.0, 200.0, t)
+    }
+}
+
+pub fn demo_box_plot(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.box_plot(mut v, "a", ["API", "Web", "Jobs", "DB"], [12.0, 30.0, 42.0, 55.0, 80.0, 20.0, 35.0, 50.0, 70.0, 95.0, 5.0, 18.0, 25.0, 40.0, 60.0, 30.0, 44.0, 52.0, 61.0, 74.0], 420.0, 200.0, t)
+    }
+}
+
+pub fn demo_pie_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.pie_chart(mut v, "a", ["Direct", "Search", "Social", "Email"], [42.0, 31.0, 17.0, 10.0], 180.0, t)
+    }
+}
+
+pub fn demo_donut_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.donut_chart(mut v, "a", ["Used", "Cached", "Free"], [412.0, 188.0, 300.0], 180.0, t)
+    }
+}
+
+pub fn demo_polar_area_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.polar_area_chart(mut v, "a", ["North", "East", "South", "West", "Mid"], [80.0, 55.0, 95.0, 40.0, 65.0], 210.0, t)
+    }
+}
+
+pub fn demo_radar_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.radar_chart(mut v, "a", ["Speed", "Safety", "Docs", "Tools", "Ports", "Size"], [90.0, 80.0, 45.0, 60.0, 55.0, 70.0, 60.0, 70.0, 85.0, 80.0, 75.0, 40.0], 2, ["Blood", "Other"], 220.0, t)
+    }
+}
+
+pub fn demo_radial_bar_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.radial_bar_chart(mut v, "a", ["Move", "Exercise", "Stand"], [0.82, 0.58, 0.71], 180.0, t)
+    }
+}
+
+pub fn demo_gauge_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+        plasma.gauge_chart(mut v, "a", std.f32.round(s.xs[c] * 100.0), 100.0, "CPU load", 220.0, t)
+        plasma.slider(mut v, "s", s.xs[c], 220.0, t, { x => Msg.Float(c, x) })
+    }
+}
+
+pub fn demo_sparkline(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.sparkline(mut v, "a", [3.0, 7.0, 5.0, 11.0, 8.0, 14.0, 12.0, 19.0], 240.0, 60.0, t.success)
+    }
+}
+
+pub fn demo_heatmap(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        let values: Vec<f32> = []
+        for i in 0..50u64 { values.push(((i * 13 + 5) % 17).to_f32()) }
+        plasma.heatmap(mut v, "a", ["Mon", "Tue", "Wed", "Thu", "Fri"], ["8", "9", "10", "11", "12", "13", "14", "15", "16", "17"], values, 30.0, t)
+    }
+}
+
+pub fn demo_contribution_graph(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        let levels: Vec<f32> = []
+        for i in 0..245u64 { levels.push(((i * 31 + i / 7 * 3) % 7 % 5).to_f32()) }
+        plasma.contribution_graph(mut v, "a", levels, t)
+        plasma.muted(mut v, "n", "35 weeks of activity", t)
+    }
+}
+
+pub fn demo_funnel_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.funnel_chart(mut v, "a", ["Visits", "Signups", "Trials", "Paid"], [5000.0, 2600.0, 1400.0, 620.0], 420.0, t)
+    }
+}
+
+pub fn demo_treemap(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.treemap(mut v, "a", ["std", "pkg", "compiler", "docs", "bench", "tools"], [420.0, 310.0, 280.0, 120.0, 80.0, 45.0], 440.0, 240.0, t)
+    }
+}
+
+pub fn demo_bullet_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 14.0 }) { mut v =>
+        plasma.bullet_chart(mut v, "a", "Revenue", 270.0, 250.0, 300.0, 360.0, t)
+        plasma.bullet_chart(mut v, "b", "Signups", 1400.0, 2000.0, 2500.0, 360.0, t)
+    }
+}
+
+pub fn demo_sankey_chart(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.sankey_chart(mut v, "a", ["Search", "Social", "Direct"], ["Signup", "Bounce"], [0, 0, 1, 1, 2, 2], [0, 1, 0, 1, 0, 1], [40.0, 25.0, 15.0, 30.0, 22.0, 8.0], 480.0, 220.0, t)
+    }
+}
+
+pub fn demo_chart_core(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.chart_frame(mut v, "a", ["A", "B", "C"], ["A is 1", "B is 2", "C is 3"], 4.0, 360.0, 160.0, t) { ctx =>
+            for i in 0..3u64 { plasma.fill_rect(mut ctx, 30.0 + i.to_f32() * 120.0, 160.0 - (i + 1).to_f32() * 40.0, 60.0, (i + 1).to_f32() * 40.0, t.series(i)) }
+        }
+    }
+}
+
+pub fn demo_theme(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 14.0, align: .Center }) { mut v =>
+        plasma.filter_chips(mut v, "p", ["Zinc", "Slate", "Stone", "Crimson", "Rose"], 1 << s.palette, t, { m => Msg.Palette(picked(m, s.palette)) })
+        plasma.filter_chips(mut v, "q", ["Orange", "Emerald", "Blue", "Violet"], if s.palette >= 5 { 1 << (s.palette - 5) } else { 0 }, t, { m => Msg.Palette(5 + picked(m, if s.palette >= 5 { s.palette - 5 } else { 9 })) })
+        v.row("sw", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+            for i in 0..5u64 {
+                v.row_ix(i, ui.Box { w: .Hug }) { mut v => plasma.swatch(mut v, "s", 34.0, t.series(i)) }
+            }
+        }
+        plasma.button(mut v, "b", "Primary button", t, .Primary, .Md, Msg.Noop)
+    }
+}
+
+/// The bit that changed away from the current choice.
+pub fn picked(mask: u64, current: u64) -> u64 {
+    for i in 0..5u64 { if i != current && mask & (1 << i) != 0 { return i } }
+    if current > 8 { 0 } else { current }
+}
+
+pub fn demo_icon(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 18.0, align: .Center }) { mut v =>
+        plasma.icon(mut v, "a", "blood", 16.0, t.fg)
+        plasma.icon(mut v, "b", "blood", 24.0, t.primary)
+        plasma.icon(mut v, "d", "blood", 40.0, t.destructive)
+        plasma.icon(mut v, "e", "rocket", 40.0, t.info)
+        plasma.icon(mut v, "f", "shield-check", 40.0, t.success)
+    }
+}
+
+pub fn demo_icons(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        plasma.input(mut v, "q", "Search icons", s.texts[c], 280.0, t, { move x => Msg.Text(c, x) })
+        v.scroll("grid", ui.Box { w: .Fixed { pt: 640.0 }, h: .Fixed { pt: 440.0 }, gap: 6.0 }) { mut v =>
+            let shown: Vec<str> = []
+            for i in 0..plasma.ICON_COUNT {
+                let name = plasma.icon_name(i)
+                if plasma.matches(name, s.texts[c]) { shown.push(name) }
+            }
+            for r in 0..(shown.len() + 5) / 6 {
+                v.row_ix(r, ui.Box { gap: 6.0 }) { mut v =>
+                    for k in 0..6u64 {
+                        let i = r * 6 + k
+                        if i >= shown.len() { break }
+                        let st = plasma.surface(mut v, t, 8.0)
+                        v.col_ix(k, ui.Box { w: .Fixed { pt: 101.0 }, gap: 6.0, align: .Center, style: st }) { mut v =>
+                            plasma.icon(mut v, "i", shown[i], 22.0, t.fg)
+                            let name = plasma.ink(mut v, 9.0, ui.FACE_REGULAR, t.muted_fg)
+                            v.text("n", shown[i], name)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

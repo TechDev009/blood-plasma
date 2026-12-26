@@ -1,0 +1,26 @@
+/// @component carousel | Data display | One slide at a time with arrows and dots.
+/// @needs theme core icon button icon_button
+namespace plasma
+
+pub fn carousel<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], details: [str], index: u64, width: f32, t: Theme, on_go: |u64| -> Msg) {
+    let n = titles.len()
+    if n == 0 { return }
+    let at = index % n
+    v.col(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        v.row("stage", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+            icon_button(mut v, "prev", "chevron-left", t, .Outline, on_go((at + n - 1) % n))
+            let st = surface(mut v, t, 20.0)
+            v.col("slide", ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: 130.0 }, gap: 8.0, align: .Center, justify: .Center, style: st }) { mut v =>
+                heading(mut v, "title", titles[at], t)
+                muted(mut v, "detail", details[at], t)
+            }
+            icon_button(mut v, "next", "chevron-right", t, .Outline, on_go((at + 1) % n))
+        }
+        v.row("dots", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            for i in 0..n {
+                v.row_ix(i, ui.Box { w: .Hug }) { mut v => swatch(mut v, "d", 8.0, if i == at { t.primary } else { t.input }) }
+                v.on_click(on_go(i))
+            }
+        }
+    }
+}

@@ -1,0 +1,11 @@
+/// @component kbd | Data display | Keyboard key cap.
+/// @needs theme core
+namespace plasma
+
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, text: str, t: Theme) {
+    let st = v.style(ui.Style { bg: .Some(t.muted), border: .Some(t.border), border_w: 1.0, radius: 4.0, pad: ui.Insets.xy(6.0, 2.0) })
+    v.row(key, ui.Box { w: .Hug, style: st }) { mut v =>
+        let ts = ink(mut v, 11.0, ui.FACE_MONO, t.muted_fg)
+        v.text("t", text, ts)
+    }
+}

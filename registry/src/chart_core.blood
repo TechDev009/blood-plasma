@@ -1,0 +1,137 @@
+/// @component chart_core | Charts | Scales, axes, legend and hover readout shared by the charts.
+/// @needs theme core
+namespace plasma
+
+pub const TURN: f32 = 6.2831855
+
+pub fn peak(values: [f32]) -> f32 {
+    let top: f32 = 0.0
+    for i in 0..values.len() { if values[i] > top { top = values[i] } }
+    top
+}
+
+pub fn total(values: [f32]) -> f32 {
+    let sum: f32 = 0.0
+    for i in 0..values.len() { if values[i] > 0.0 { sum += values[i] } }
+    sum
+}
+
+/// The next round axis limit at or above `m`.
+pub fn nice_max(m: f32) -> f32 {
+    if !(m > 0.0) || !std.f32.is_finite(m) { return 1.0 }
+    let unit_step: f32 = 1.0
+    loop {
+        if unit_step * 10.0 >= m { break }
+        unit_step *= 10.0
+    }
+    loop {
+        if unit_step <= m { break }
+        unit_step /= 10.0
+    }
+    if m <= unit_step { unit_step } else if m <= unit_step * 2.0 { unit_step * 2.0 } else if m <= unit_step * 4.0 { unit_step * 4.0 } else if m <= unit_step * 5.0 { unit_step * 5.0 } else if m <= unit_step * 8.0 { unit_step * 8.0 } else { unit_step * 10.0 }
+}
+
+/// Two decimals at most, without a trailing zero tail.
+pub fn number_text(x: f32) -> str {
+    let scaled = std.f32.round(x * 100.0).to_i64()
+    let sign = if scaled < 0 { "-" } else { "" }
+    let mag = if scaled < 0 { -scaled } else { scaled }
+    let frac = mag % 100
+    if frac == 0 { "${sign}${mag / 100}" } else if frac % 10 == 0 { "${sign}${mag / 100}.${frac / 10}" } else if frac < 10 { "${sign}${mag / 100}.0${frac}" } else { "${sign}${mag / 100}.${frac}" }
+}
+
+pub fn line_style(width: f32, color: ui.Color) -> ui.canvas.StrokeStyle {
+    ui.canvas.StrokeStyle { width, ink: color, caps: ui.CAP_ROUND }
+}
+
+/// A butt-capped stroke, which draws a filled rectangle.
+pub fn block_style(width: f32, color: ui.Color) -> ui.canvas.StrokeStyle {
+    ui.canvas.StrokeStyle { width, ink: color }
+}
+
+pub fn dot(mut ctx: ui.canvas.Ctx, at: ui.canvas.Pt, size: f32, color: ui.Color) {
+    ctx.line(at, ui.canvas.Pt.new(at.x + 0.01, at.y), line_style(size, color))
+}
+
+/// Fills the rectangle from `(x, y)` sized `w` by `h`.
+pub fn fill_rect(mut ctx: ui.canvas.Ctx, x: f32, y: f32, w: f32, h: f32, color: ui.Color) {
+    if !(w > 0.0) || !(h > 0.0) { return }
+    ctx.line(ui.canvas.Pt.new(x + w * 0.5, y), ui.canvas.Pt.new(x + w * 0.5, y + h), block_style(w, color))
+}
+
+pub fn grid_lines(mut ctx: ui.canvas.Ctx, width: f32, height: f32, color: ui.Color) {
+    for i in 0..5u64 {
+        let y = 1.0 + (height - 2.0) * i.to_f32() / 4.0
+        ctx.line(ui.canvas.Pt.new(0.0, y), ui.canvas.Pt.new(width, y), block_style(1.0, color))
+    }
+}
+
+/// Five labels from `max` down to zero, beside a plot of `height`.
+pub fn y_axis<Msg>(mut v: ui.View<Msg>, key: str, max: f32, height: f32, t: Theme) {
+    v.col(key, ui.Box { w: .Fixed { pt: 36.0 }, h: .Fixed { pt: height + 14.0 }, align: .End, justify: .SpaceBetween }) { mut v =>
+        for i in 0..5u64 {
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                let st = ink(mut v, 10.0, ui.FACE_REGULAR, t.muted_fg)
+                v.text("t", number_text(max * (4 - i).to_f32() / 4.0), st)
+            }
+        }
+    }
+}
+
+pub fn x_axis<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], width: f32, t: Theme) {
+    if labels.is_empty() { return }
+    let step = width / labels.len().to_f32()
+    v.row(key, ui.Box { w: .Hug }) { mut v =>
+        for i in 0..labels.len() {
+            v.row_ix(i, ui.Box { w: .Fixed { pt: step }, justify: .Center }) { mut v =>
+                let st = ink(mut v, 10.0, ui.FACE_REGULAR, t.muted_fg)
+                v.text("t", labels[i], st)
+            }
+        }
+    }
+}
+
+pub fn legend<Msg>(mut v: ui.View<Msg>, key: str, names: [str], t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 14.0 }) { mut v =>
+        for i in 0..names.len() {
+            v.row_ix(i, ui.Box { w: .Hug, gap: 5.0, align: .Center }) { mut v =>
+                swatch(mut v, "s", 8.0, t.series(i))
+                muted(mut v, "n", names[i], t)
+            }
+        }
+    }
+}
+
+/// A plot with axes, gridlines and a hover readout.
+///
+/// `tips[i]` is shown while the pointer is over column `i`. `paint` draws into a
+/// `width` by `height` canvas whose origin is the top left of the plot.
+pub fn chart_frame<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], tips: [str], max: f32, width: f32, height: f32, t: Theme, paint: |mut ui.canvas.Ctx| -> ()) {
+    let grid = t.border
+    v.col(key, ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        let tip = ""
+        v.row("body", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            y_axis(mut v, "y", max, height, t)
+            v.col("plot", ui.Box { w: .Hug, gap: 4.0, pad: ui.Insets { top: 7.0 } }) { mut v =>
+                v.stack("layers", ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: height } }) { mut v =>
+                    v.canvas("grid", ui.Size { w: width, h: height }) { ctx, _time => grid_lines(mut ctx, width, height, grid) }
+                    if !tips.is_empty() {
+                        let step = width / tips.len().to_f32()
+                        v.row("hover", ui.Box { w: .Fixed { pt: width }, h: .Fixed { pt: height } }) { mut v =>
+                            for i in 0..tips.len() {
+                                let band = v.style(ui.Style { bg: .Some(ui.Color.clear()), hover_bg: .Some(t.fg.with_alpha(0.06)) })
+                                v.col_ix(i, ui.Box { w: .Fixed { pt: step }, h: .Fixed { pt: height }, style: band }) { mut v =>
+                                    if v.hover_within(v.scope_id()) { tip = tips[i].clone() }
+                                    v.space()
+                                }
+                            }
+                        }
+                    }
+                    v.canvas("data", ui.Size { w: width, h: height }) { ctx, _time => paint(mut ctx) }
+                }
+                x_axis(mut v, "x", labels, width, t)
+            }
+        }
+        muted(mut v, "tip", if tip.is_empty() { "Hover for values" } else { tip }, t)
+    }
+}

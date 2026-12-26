@@ -1,0 +1,8 @@
+/// @component separator | Layout | One-pixel divider.
+/// @needs theme
+namespace plasma
+
+pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, t: Theme) {
+    let st = v.style(ui.Style { bg: .Some(t.border) })
+    v.rect(key, ui.Box { h: .Fixed { pt: 1.0 }, style: st })
+}

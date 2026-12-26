@@ -1,0 +1,18 @@
+/// @component stat_card | Data display | Metric with change and sparkline.
+/// @needs theme core icon card sparkline
+namespace plasma
+
+pub fn stat_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, value: str, change: f32, history: [f32], width: f32, t: Theme) {
+    let up = change >= 0.0
+    let color = if up { t.success } else { t.destructive }
+    card(mut v, key, "", "", .Fixed { pt: width }, t) { mut v =>
+        muted(mut v, "title", title, t)
+        heading(mut v, "value", value, t)
+        v.row("change", ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+            icon(mut v, "icon", if up { "trending-up" } else { "trending-down" }, 14.0, color)
+            let ts = ink(mut v, 12.0, ui.FACE_MEDIUM, color)
+            v.text("percent", "${change}%", ts)
+        }
+        sparkline(mut v, "spark", history, width - 38.0, 36.0, color)
+    }
+}

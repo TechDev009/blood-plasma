@@ -1,0 +1,14 @@
+/// @component popover | Overlays | Floating content under a trigger button.
+/// @needs theme core icon button
+namespace plasma
+
+@inline
+pub fn popover<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label: str, open: bool, width: f32, t: Theme, move toggle_open: Msg, content: |mut ui.View<Msg>| -> ()) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        button(mut v, "trigger", label, t, .Outline, .Md, toggle_open.clone())
+        if open {
+            let st = floating(mut v, t, 14.0)
+            v.col("panel", ui.Box { w: .Fixed { pt: width }, gap: 8.0, style: st }) { mut v => content(mut v) }
+        }
+    }
+}

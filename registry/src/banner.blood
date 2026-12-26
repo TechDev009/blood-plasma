@@ -1,0 +1,14 @@
+/// @component banner | Feedback | Full-width announcement with an action.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn banner<Msg>(mut v: ui.View<Msg>, key: str, name: str, text: str, action: str, t: Theme, move msg: Msg) {
+    let st = v.style(ui.Style { bg: .Some(t.primary.with_alpha(0.12)), radius: t.radius, pad: ui.Insets.xy(14.0, 8.0) })
+    v.row(key, ui.Box { gap: 10.0, align: .Center, justify: .SpaceBetween, style: st }) { mut v =>
+        v.row("left", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+            icon(mut v, "icon", name, 17.0, t.fg)
+            body(mut v, "text", text, t)
+        }
+        button(mut v, "action", action, t, .Primary, .Sm, move msg)
+    }
+}

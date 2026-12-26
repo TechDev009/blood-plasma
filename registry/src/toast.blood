@@ -1,0 +1,42 @@
+/// @component toast | Feedback | Stacked notifications in the bottom right corner.
+/// @needs theme core icon
+namespace plasma
+
+@derive(Eq, Copy)
+pub enum Tone { Neutral, Info, Success, Warning, Danger }
+
+pub fn tone_color(t: Theme, tone: Tone) -> ui.Color {
+    match tone {
+        .Neutral => t.fg
+        .Info => t.info
+        .Success => t.success
+        .Warning => t.warning
+        .Danger => t.destructive
+    }
+}
+
+pub fn tone_icon(tone: Tone) -> str {
+    match tone {
+        .Neutral => "bell"
+        .Info => "info"
+        .Success => "check-circle"
+        .Warning => "alert-triangle"
+        .Danger => "x-circle"
+    }
+}
+
+/// Emit at the end of the root. Clicking a toast sends `on_dismiss` with its index.
+pub fn toaster<Msg>(mut v: ui.View<Msg>, key: str, messages: [str], tone: Tone, t: Theme, on_dismiss: |u64| -> Msg) {
+    if messages.is_empty() { return }
+    let layer = v.style(ui.Style { overlay: true, blocks_input: false, pad: ui.Insets.all(16.0) })
+    v.col(key, ui.Box { w: .Fill, h: .Fill, gap: 8.0, justify: .End, align: .End, style: layer }) { mut v =>
+        for i in 0..messages.len() {
+            let card = surface(mut v, t, 12.0)
+            v.row_ix(i, ui.Box { w: .Fixed { pt: 320.0 }, gap: 10.0, align: .Center, style: card }) { mut v =>
+                icon(mut v, "icon", tone_icon(tone), 18.0, tone_color(t, tone))
+                body(mut v, "text", messages[i], t)
+            }
+            v.on_click(on_dismiss(i))
+        }
+    }
+}

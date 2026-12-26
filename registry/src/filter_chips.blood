@@ -1,0 +1,25 @@
+/// @component filter_chips | Forms | Toggleable pills for filtering a list.
+/// @needs theme core
+namespace plasma
+
+pub fn filter_chips<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], mask: u64, t: Theme, on_change: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        for i in 0..labels.len() {
+            let bit: u64 = 1 << i
+            let on = mask & bit != 0
+            let st = v.style(ui.Style {
+                bg: .Some(if on { t.primary } else { t.bg })
+                color: .Some(if on { t.primary_fg } else { t.muted_fg })
+                border: .Some(if on { t.primary } else { t.input })
+                border_w: 1.0
+                radius: 14.0
+                font: ui.Font.sized(12.0, ui.FACE_MEDIUM)
+                text_align: .Some(.Center)
+            })
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                let width = v.measure_text(labels[i], ui.Font.sized(12.0, ui.FACE_MEDIUM)) * 1.12 + 24.0
+                v.button_box("c", labels[i], .Fixed { pt: width }, .Fixed { pt: 28.0 }, st, on_change(if on { mask - bit } else { mask + bit }))
+            }
+        }
+    }
+}

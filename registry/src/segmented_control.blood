@@ -1,0 +1,23 @@
+/// @component segmented_control | Actions | One choice out of a few, shown as a pill row.
+/// @needs theme core
+namespace plasma
+
+pub fn segmented_control<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, t: Theme, on_pick: |u64| -> Msg) {
+    let frame = v.style(ui.Style { bg: .Some(t.muted), radius: t.radius + 2.0, pad: ui.Insets.all(3.0) })
+    v.row(key, ui.Box { w: .Hug, gap: 2.0, style: frame }) { mut v =>
+        for i in 0..labels.len() {
+            let on = i == selected
+            let st = v.style(ui.Style {
+                bg: .Some(if on { t.bg } else { ui.Color.clear() })
+                color: .Some(if on { t.fg } else { t.muted_fg })
+                radius: t.radius
+                font: ui.Font.sized(12.0, ui.FACE_MEDIUM)
+                text_align: .Some(.Center)
+            })
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                let width = v.measure_text(labels[i], ui.Font.sized(12.0, ui.FACE_MEDIUM)) * 1.12 + 24.0
+                v.button_box("s", labels[i], .Fixed { pt: width }, .Fixed { pt: 28.0 }, st, on_pick(i))
+            }
+        }
+    }
+}

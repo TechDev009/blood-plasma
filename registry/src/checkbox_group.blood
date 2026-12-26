@@ -1,0 +1,15 @@
+/// @component checkbox_group | Forms | Several checkboxes held in one bit mask.
+/// @needs theme core checkbox
+namespace plasma
+
+pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], mask: u64, t: Theme, on_change: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        for i in 0..labels.len() {
+            let bit: u64 = 1 << i
+            let on = mask & bit != 0
+            v.row_ix(i, ui.Box { w: .Hug }) { mut v =>
+                checkbox(mut v, "c", labels[i], on, t, on_change(if on { mask - bit } else { mask + bit }))
+            }
+        }
+    }
+}

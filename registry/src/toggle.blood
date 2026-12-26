@@ -1,0 +1,15 @@
+/// @component toggle | Actions | Pressed or released icon button.
+/// @needs theme core icon
+namespace plasma
+
+pub fn toggle<Msg>(mut v: ui.View<Msg>, key: str, name: str, pressed: bool, t: Theme, move msg: Msg) {
+    let st = v.style(ui.Style {
+        bg: .Some(if pressed { t.accent } else { ui.Color.clear() })
+        hover_bg: .Some(t.muted)
+        radius: t.radius
+    })
+    v.row(key, ui.Box { w: .Fixed { pt: 34.0 }, h: .Fixed { pt: 34.0 }, align: .Center, justify: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", name, 16.0, if pressed { t.fg } else { t.muted_fg })
+    }
+    v.on_click(move msg)
+}

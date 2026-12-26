@@ -1,0 +1,20 @@
+/// @component bullet_chart | Charts | Measure against a target on banded ranges.
+/// @needs theme core chart_core
+namespace plasma
+
+pub fn bullet_chart<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, target: f32, max: f32, width: f32, t: Theme) {
+    let scale = if max > 0.0 { width / max } else { 0.0 }
+    let band = t.fg
+    let measure = t.chart1
+    let mark = t.fg
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        muted(mut v, "label", "${label}: ${number_text(value)} of ${number_text(target)}", t)
+        v.canvas("bar", ui.Size { w: width, h: 24.0 }) { ctx, _time =>
+            fill_rect(mut ctx, 0.0, 0.0, width * 0.6, 24.0, band.with_alpha(0.18))
+            fill_rect(mut ctx, width * 0.6, 0.0, width * 0.2, 24.0, band.with_alpha(0.12))
+            fill_rect(mut ctx, width * 0.8, 0.0, width * 0.2, 24.0, band.with_alpha(0.07))
+            fill_rect(mut ctx, 0.0, 8.0, value * scale, 8.0, measure)
+            fill_rect(mut ctx, target * scale - 1.5, 3.0, 3.0, 18.0, mark)
+        }
+    }
+}

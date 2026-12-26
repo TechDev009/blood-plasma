@@ -1,0 +1,15 @@
+/// @component loading_dots | Feedback | Three pulsing dots.
+/// @needs theme
+namespace plasma
+
+pub fn loading_dots<Msg>(mut v: ui.View<Msg>, key: str, color: ui.Color) {
+    v.canvas(key, ui.Size { w: 36.0, h: 12.0 }) { ctx, time =>
+        let phase = time.cycle_ms(1000)
+        for i in 0..3u64 {
+            let wave = (phase - i.to_f32() * 0.18) * 6.2831855
+            let a = 0.35 + 0.65 * (0.5 + 0.5 * std.f32.sin(wave))
+            let x = 6.0 + i.to_f32() * 12.0
+            ctx.line(ui.canvas.Pt.new(x, 6.0), ui.canvas.Pt.new(x + 0.01, 6.0), ui.canvas.StrokeStyle { width: 7.0, ink: color.with_alpha(a), caps: ui.CAP_ROUND })
+        }
+    }
+}

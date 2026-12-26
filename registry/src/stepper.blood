@@ -1,0 +1,29 @@
+/// @component stepper | Navigation | Numbered progress through a flow.
+/// @needs theme core icon
+namespace plasma
+
+pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, steps: [str], current: u64, t: Theme, on_go: |u64| -> Msg) {
+    v.row(key, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        for i in 0..steps.len() {
+            let done = i < current
+            let on = i == current
+            v.row_ix(i, ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                let dot = v.style(ui.Style { bg: .Some(if done || on { t.primary } else { t.muted }), radius: 13.0 })
+                v.row("dot", ui.Box { w: .Fixed { pt: 26.0 }, h: .Fixed { pt: 26.0 }, align: .Center, justify: .Center, style: dot }) { mut v =>
+                    if done {
+                        icon(mut v, "c", "check", 14.0, t.primary_fg)
+                    } else {
+                        let ts = ink(mut v, 12.0, ui.FACE_SEMIBOLD, if on { t.primary_fg } else { t.muted_fg })
+                        v.text("n", "${i + 1}", ts)
+                    }
+                }
+                if on { strong(mut v, "label", steps[i], t) } else { muted(mut v, "label", steps[i], t) }
+                if i + 1 < steps.len() {
+                    let line = v.style(ui.Style { bg: .Some(if done { t.primary } else { t.border }) })
+                    v.rect("line", ui.Box { w: .Fixed { pt: 28.0 }, h: .Fixed { pt: 2.0 }, style: line })
+                }
+            }
+            v.on_click(on_go(i))
+        }
+    }
+}

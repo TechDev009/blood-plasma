@@ -1,0 +1,10 @@
+/// @component status_dot | Data display | Colored dot with a label.
+/// @needs theme core toast icon
+namespace plasma
+
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, text: str, tone: Tone, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
+        swatch(mut v, "dot", 8.0, tone_color(t, tone))
+        muted(mut v, "text", text, t)
+    }
+}

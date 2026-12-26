@@ -1,0 +1,25 @@
+/// @component notification_center | Feedback | Bell with unread count and a list.
+/// @needs theme core icon button icon_button badge
+namespace plasma
+
+pub fn notification_center<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, items: [str], unread: u64, open: bool, t: Theme, move toggle_open: Msg, on_read: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
+        v.row("trigger", ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
+            icon_button(mut v, "bell", "bell", t, .Outline, toggle_open.clone())
+            if unread > 0 { badge(mut v, "count", "${unread}", t, .Destructive) }
+        }
+        if open {
+            let st = floating(mut v, t, 6.0)
+            v.col("panel", ui.Box { w: .Fixed { pt: 280.0 }, gap: 2.0, style: st }) { mut v =>
+                for i in 0..items.len() {
+                    let row = v.style(ui.Style { hover_bg: .Some(t.accent), radius: t.radius - 2.0, pad: ui.Insets.all(8.0) })
+                    v.row_ix(i, ui.Box { gap: 8.0, align: .Center, style: row }) { mut v =>
+                        swatch(mut v, "dot", 6.0, if i < unread { t.info } else { t.input })
+                        body(mut v, "text", items[i], t)
+                    }
+                    v.on_click(on_read(i))
+                }
+            }
+        }
+    }
+}

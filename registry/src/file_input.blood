@@ -1,0 +1,14 @@
+/// @component file_input | Forms | Drop-zone styled button for picking a file.
+/// @needs theme core icon
+namespace plasma
+
+/// Open the system picker in `on` (see `ui.desktop`); pass the chosen name back as `file`.
+pub fn file_input<Msg>(mut v: ui.View<Msg>, key: str, file: str, width: f32, t: Theme, move pick: Msg) {
+    let st = v.style(ui.Style { border: .Some(t.input), border_w: 1.0, radius: t.radius + 2.0, hover_bg: .Some(t.muted), pad: ui.Insets.all(20.0) })
+    v.col(key, ui.Box { w: .Fixed { pt: width }, gap: 8.0, align: .Center, style: st }) { mut v =>
+        icon(mut v, "icon", if file.is_empty() { "cloud-upload" } else { "file-text" }, 26.0, t.muted_fg)
+        strong(mut v, "title", if file.is_empty() { "Choose a file" } else { file }, t)
+        muted(mut v, "hint", "PNG, JPG or PDF up to 10 MB", t)
+    }
+    v.on_click(move pick)
+}

@@ -1,0 +1,55 @@
+namespace gallery
+
+pub fn theme_of(s: State) -> plasma.Theme {
+    let palette: plasma.Palette = match s.palette {
+        1 => .Slate
+        2 => .Stone
+        3 => .Crimson
+        4 => .Rose
+        5 => .Orange
+        6 => .Emerald
+        7 => .Blue
+        8 => .Violet
+        _ => .Zinc
+    }
+    plasma.Theme.of(palette, !s.light)
+}
+
+/// The whole app: a sidebar and one demo, or only the demo when embedded in the website.
+pub fn draw(s: State, mut v: ui.View<Msg>) {
+    let t = theme_of(s)
+    let root = v.style(ui.Style { bg: .Some(t.bg), color: .Some(t.fg) })
+    v.row("root", ui.Box { h: .Fill, style: root }) { mut v =>
+        if !s.single { side(mut v, s, t) }
+        let pad = v.style(ui.Style { pad: ui.Insets.all(16.0) })
+        v.stack("stage", ui.Box { w: .Fill, h: .Fill, style: pad }) { mut v =>
+            v.col("center", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                v.col_ix(s.page, ui.Box { w: .Hug, align: .Center }) { mut v => demo(s, s.page, mut v, t) }
+            }
+        }
+    }
+}
+
+priv fn side(mut v: ui.View<Msg>, s: State, t: plasma.Theme) {
+    let st = v.style(ui.Style { bg: .Some(t.card), border: .Some(t.border), border_w: 1.0, pad: ui.Insets.all(8.0) })
+    v.col("side", ui.Box { w: .Fixed { pt: 220.0 }, h: .Fill, gap: 6.0, style: st }) { mut v =>
+        v.row("head", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
+            plasma.strong(mut v, "brand", "Plasma", t)
+            plasma.icon_button(mut v, "light", if s.light { "moon" } else { "sun" }, t, .Ghost, Msg.Light)
+        }
+        v.scroll("list", ui.Box { h: .Fill }) { mut v =>
+            for i in 0..DEMO_COUNT {
+                v.col_ix(i, ui.Box {}) { mut v =>
+                    if i == 0 || demo_category(i) != demo_category(i - 1) {
+                        plasma.muted(mut v, "cat", demo_category(i), t)
+                    }
+                    plasma.nav_item(mut v, "item", "", demo_name(i), i == s.page, t, Msg.Page(i))
+                }
+            }
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } { ui.run("Plasma", 1100.0, 760.0, State.new(), draw, on) }
+}

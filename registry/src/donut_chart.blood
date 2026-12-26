@@ -1,0 +1,16 @@
+/// @component donut_chart | Charts | Ring of shares with the total in the middle.
+/// @needs theme core chart_core pie_chart
+namespace plasma
+
+pub fn donut_chart<Msg>(mut v: ui.View<Msg>, key: str, names: [str], values: [f32], size: f32, t: Theme) {
+    v.row(key, ui.Box { w: .Hug, gap: 18.0, align: .Center }) { mut v =>
+        v.stack("ring", ui.Box { w: .Fixed { pt: size }, h: .Fixed { pt: size } }) { mut v =>
+            wedges(mut v, "donut", values, size, 0.66, t)
+            v.col("center", ui.Box { w: .Fixed { pt: size }, h: .Fixed { pt: size }, align: .Center, justify: .Center }) { mut v =>
+                heading(mut v, "sum", number_text(total(values)), t)
+                muted(mut v, "word", "total", t)
+            }
+        }
+        pie_legend(mut v, "legend", names, values, t)
+    }
+}

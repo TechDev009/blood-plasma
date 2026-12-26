@@ -1,0 +1,17 @@
+/// @component accordion | Layout | Stacked sections, one open at a time.
+/// @needs theme core icon separator collapsible
+namespace plasma
+
+/// `open` is the open index; pass `titles.len()` to close all. Picking the open one closes it.
+pub fn accordion<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], open: u64, width: f32, t: Theme, on_toggle: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Fixed { pt: width } }) { mut v =>
+        for i in 0..titles.len() {
+            v.col_ix(i, ui.Box {}) { mut v =>
+                collapsible(mut v, "c", titles[i], i == open, t, on_toggle(if i == open { titles.len() } else { i })) { mut v =>
+                    muted(mut v, "body", bodies[i], t)
+                }
+                separator(mut v, "line", t)
+            }
+        }
+    }
+}

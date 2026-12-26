@@ -1,0 +1,174 @@
+namespace cli
+
+/// `plasma`: copies component source into your project. You own the copies.
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        try { run(args)? } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("plasma: could not read or write a file; check the folder and its permissions")
+                1
+            }
+        }
+    }
+}
+
+priv const USAGE: str = "plasma - shadcn-style components for Blood
+
+  plasma list                     show every component
+  plasma add <name>... [options]  copy components and what they need
+  plasma add --all                copy everything
+
+Options:
+  --dir <path>   where to put them (default: plasma)
+  --force        overwrite files you already have
+"
+
+priv fn run(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if args.is_empty() || args[0] == "help" || args[0] == "--help" {
+        say(USAGE)?
+        return 0
+    }
+    if args[0] == "list" {
+        list()?
+        return 0
+    }
+    if args[0] != "add" {
+        std.sys.Stdio.eprintln("plasma: unknown command ${args[0]}")
+        return 2
+    }
+    let dir = "plasma"
+    let force = false
+    let all = false
+    let wanted: Vec<str> = []
+    let skip = false
+    for i in 1..args.len() {
+        if skip {
+            skip = false
+            continue
+        }
+        if args[i] == "--force" {
+            force = true
+        } else if args[i] == "--all" {
+            all = true
+        } else if args[i] == "--dir" {
+            if i + 1 >= args.len() {
+                std.sys.Stdio.eprintln("plasma: --dir needs a path")
+                return 2
+            }
+            dir = args[i + 1].clone()
+            skip = true
+        } else if find(args[i]) == COMPONENT_COUNT {
+            std.sys.Stdio.eprintln("plasma: no component named ${args[i]} (see plasma list)")
+            return 2
+        } else {
+            wanted.push(args[i].clone())
+        }
+    }
+    if all {
+        for i in 0..COMPONENT_COUNT { wanted.push(component_name(i)) }
+    }
+    if wanted.is_empty() {
+        std.sys.Stdio.eprintln("plasma: name at least one component")
+        return 2
+    }
+    add(resolve(wanted), dir, force)?
+    0
+}
+
+priv fn say(s: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(std.bytes.of_str(s))?
+}
+
+/// The index of component `name`, or `COMPONENT_COUNT`.
+pub fn find(name: str) -> u64 {
+    for i in 0..COMPONENT_COUNT {
+        if component_name(i) == name { return i }
+    }
+    COMPONENT_COUNT
+}
+
+/// `wanted` plus everything those components need, each once.
+pub fn resolve(wanted: [str]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let seen: Vec<bool> = []
+    for _ in 0..COMPONENT_COUNT { seen.push(false) }
+    for name in wanted {
+        let i = find(name)
+        if i < COMPONENT_COUNT && !seen[i] {
+            seen[i] = true
+            out.push(i)
+        }
+    }
+    let next: u64 = 0
+    loop {
+        if next >= out.len() { break }
+        for need in component_needs(out[next]).split(" ") {
+            let i = find(need)
+            if i < COMPONENT_COUNT && !seen[i] {
+                seen[i] = true
+                out.push(i)
+            }
+        }
+        next += 1
+    }
+    out
+}
+
+priv fn list() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let categories = ["Foundation", "Actions", "Forms", "Overlays", "Feedback", "Data display", "Layout", "Navigation", "Charts", "Icons"]
+    for category in categories {
+        let line = "${category}:"
+        for i in 0..COMPONENT_COUNT {
+            if component_category(i) == category {
+                line.push(" ")
+                line.push(component_name(i))
+            }
+        }
+        line.push("\n")
+        say(line)?
+    }
+}
+
+priv const MANIFEST: str = "Package {
+    name: \"plasma\"
+    caps: []
+    deps: [
+        Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }
+    ]
+}
+"
+
+priv fn add(picked: Vec<u64>, dir: str, force: bool) needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let src = std.path.join(dir, "src")
+    std.sys.Fs.make_dir_all(src)?
+    let manifest = std.path.join(dir, "package.blood")
+    let fresh = !std.sys.Fs.exists(manifest)?
+    if fresh { std.sys.write_text(manifest, MANIFEST)? }
+    let added: u64 = 0
+    let kept: u64 = 0
+    for i in picked {
+        let path = std.path.join(src, "${component_name(i)}.blood")
+        if !force && std.sys.Fs.exists(path)? {
+            kept += 1
+            continue
+        }
+        let code = ""
+        component_source(i, mut code)
+        std.sys.write_text(path, code)?
+        say("  + ${path}\n")?
+        added += 1
+    }
+    say("added ${added}, kept ${kept} existing\n")?
+    if !fresh { return }
+    say("\nAdd to your package.blood deps:\n  Dep { name: \"plasma\", source: .Path { path: \"${dir}\" } }\n")?
+    // A path dependency must be a workspace member.
+    if std.sys.Fs.exists("workspace.blood")? {
+        say("Add \"${dir}\" to the members in workspace.blood, then run `blood pkg lock`.\n")?
+    } else if std.sys.Fs.exists("package.blood")? {
+        std.sys.write_text("workspace.blood", "Workspace {\n    members: [\".\", \"${dir}\"]\n}\n")?
+        say("Wrote workspace.blood. Now run `blood pkg lock`.\n")?
+    } else {
+        say("Declare your app and \"${dir}\" in a workspace.blood, then run `blood pkg lock`.\n")?
+    }
+}

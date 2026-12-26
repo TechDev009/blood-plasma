@@ -1,0 +1,16 @@
+/// @component diff_viewer | Data display | Added and removed lines, colored.
+/// @needs theme core icon button icon_button code_block
+namespace plasma
+
+/// Lines starting with `+` or `-` are tinted.
+pub fn diff_viewer<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], width: f32, t: Theme) {
+    let frame = surface(mut v, t, 6.0)
+    v.col(key, ui.Box { w: .Fixed { pt: width }, style: frame }) { mut v =>
+        for i in 0..lines.len() {
+            let color = if lines[i].starts_with("+") { t.success } else if lines[i].starts_with("-") { t.destructive } else { t.muted_fg }
+            let tint = if lines[i].starts_with("+") || lines[i].starts_with("-") { color.with_alpha(0.12) } else { ui.Color.clear() }
+            let st = v.style(ui.Style { bg: .Some(tint), pad: ui.Insets.xy(8.0, 2.0) })
+            v.row_ix(i, ui.Box { style: st }) { mut v => code_line(mut v, "c", lines[i], color) }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+/// @component polar_area_chart | Charts | Equal angles with radius by value.
+/// @needs theme core chart_core pie_chart
+namespace plasma
+
+pub fn polar_area_chart<Msg>(mut v: ui.View<Msg>, key: str, names: [str], values: [f32], size: f32, t: Theme) {
+    let n = values.len()
+    if n == 0 { return }
+    let max = nice_max(peak(values))
+    let ring_color = t.border
+    v.row(key, ui.Box { w: .Hug, gap: 18.0, align: .Center }) { mut v =>
+        v.canvas("polar", ui.Size { w: size, h: size }) { ctx, _time =>
+            let c = ui.canvas.Pt.new(size * 0.5, size * 0.5)
+            let outer = size * 0.5 - 2.0
+            for k in 1..5u64 { ctx.arc(c, outer * k.to_f32() / 4.0, 0.0, TURN, block_style(1.0, ring_color)) }
+            let sweep = TURN / n.to_f32()
+            for i in 0..n {
+                let r = outer * values[i] / max
+                let a = sweep * i.to_f32() - 1.5707964
+                ctx.arc(c, r * 0.5, a, a + sweep - 0.02, block_style(r, t.series(i).with_alpha(0.75)))
+            }
+        }
+        pie_legend(mut v, "legend", names, values, t)
+    }
+}

@@ -1,0 +1,27 @@
+/// @component combo_chart | Charts | Bars for one series and a line for another.
+/// @needs theme core chart_core
+namespace plasma
+
+pub fn combo_chart<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], bars: [f32], line: [f32], width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || bars.len() < n || line.len() < n { return }
+    let top = peak(bars)
+    let other = peak(line)
+    let max = nice_max(if top > other { top } else { other })
+    let tips: Vec<str> = []
+    for i in 0..n { tips.push("${labels[i]}  ${number_text(bars[i])} / ${number_text(line[i])}") }
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        for i in 0..n {
+            let h = (height - 2.0) * bars[i] / max
+            fill_rect(mut ctx, step * i.to_f32() + step * 0.2, height - h, step * 0.6, h, t.chart1.with_alpha(0.7))
+        }
+        for i in 0..n {
+            let p = ui.canvas.Pt.new(step * (i.to_f32() + 0.5), height - (height - 4.0) * line[i] / max - 2.0)
+            if i + 1 < n {
+                ctx.line(p, ui.canvas.Pt.new(step * (i.to_f32() + 1.5), height - (height - 4.0) * line[i + 1] / max - 2.0), line_style(2.5, t.chart2))
+            }
+            dot(mut ctx, p, 7.0, t.chart2)
+        }
+    }
+}

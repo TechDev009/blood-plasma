@@ -1,0 +1,164 @@
+namespace gallery
+
+pub fn demo_badge(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.badge(mut v, "a", "Primary", t, .Primary)
+        plasma.badge(mut v, "b", "Secondary", t, .Secondary)
+        plasma.badge(mut v, "d", "Outline", t, .Outline)
+        plasma.badge(mut v, "e", "Destructive", t, .Destructive)
+    }
+}
+
+pub fn demo_avatar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 8.0, align: .Center }) { mut v =>
+        plasma.avatar(mut v, "a", "Ada Lovelace", 32.0, t)
+        plasma.avatar(mut v, "b", "Alan Turing", 40.0, t)
+        plasma.avatar(mut v, "d", "Grace Hopper", 52.0, t)
+    }
+}
+
+pub fn demo_avatar_group(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.avatar_group(mut v, "g", ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Linus T", "Barbara Liskov", "Ken T"], 4, t)
+    }
+}
+
+pub fn demo_kbd(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        plasma.kbd(mut v, "a", "Cmd", t)
+        plasma.kbd(mut v, "b", "K", t)
+    }
+}
+
+pub fn demo_status_dot(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 18.0 }) { mut v =>
+        plasma.status_dot(mut v, "a", "Operational", .Success, t)
+        plasma.status_dot(mut v, "b", "Degraded", .Warning, t)
+        plasma.status_dot(mut v, "d", "Down", .Danger, t)
+    }
+}
+
+pub fn demo_stat_card(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 12.0 }) { mut v =>
+        plasma.stat_card(mut v, "a", "Revenue", "$45,231", 20.1, [3.0, 5.0, 4.0, 8.0, 7.0, 11.0, 13.0], 210.0, t)
+        plasma.stat_card(mut v, "b", "Churn", "2.4%", -4.3, [9.0, 8.0, 8.0, 6.0, 7.0, 4.0, 3.0], 210.0, t)
+    }
+}
+
+pub fn demo_item(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 420.0 }, gap: 8.0 }) { mut v =>
+        plasma.item(mut v, "a", "shield-check", "Two-factor authentication", "Protect your account.", "On", t, Msg.Noop)
+        plasma.item(mut v, "b", "git-branch", "Default branch", "Used for new pull requests.", "main", t, Msg.Noop)
+    }
+}
+
+pub fn demo_table(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.table(mut v, "t", ["Invoice", "Status", "Amount"], ["INV001", "Paid", "$250", "INV002", "Pending", "$150", "INV003", "Unpaid", "$350"], [120.0, 120.0, 90.0], t)
+    }
+}
+
+pub fn demo_data_table(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
+        plasma.input(mut v, "q", "Filter rows", s.texts[c], 240.0, t, { move x => Msg.Text(c, x) })
+        plasma.data_table(mut v, "t", ["Name", "Role", "Commits"], [
+            "Ada", "Admin", "421", "Alan", "Editor", "88", "Grace", "Admin", "1204", "Linus", "Viewer", "9",
+            "Barbara", "Editor", "317", "Ken", "Viewer", "56", "Margaret", "Admin", "702",
+        ], [130.0, 100.0, 90.0], s.texts[c], s.table, t, { e => Msg.Table(e) })
+    }
+}
+
+pub fn demo_timeline(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.timeline(mut v, "t", ["Order placed", "Packed", "Shipped", "Delivered"], ["9:02", "11:40", "16:15", "Expected tomorrow"], 3, t)
+    }
+}
+
+pub fn demo_tree_view(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.tree_view(mut v, "t", ["src", "components", "button.blood", "chart.blood", "theme.blood", "package.blood"], [0, 1, 2, 2, 1, 0], s.picks[c], t,
+            { i => Msg.Set(c, if s.picks[c] & (1 << i) != 0 { s.picks[c] - (1 << i) } else { s.picks[c] + (1 << i) }) })
+    }
+}
+
+pub fn demo_kanban(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        let lanes: Vec<u64> = [0, 0, 1, 2]
+        for i in 0..4u64 { lanes[i] = (lanes[i] + (s.picks[c] >> (i * 8) & 255)) % 3 }
+        plasma.kanban(mut v, "k", ["Todo", "Doing", "Done"], ["Write docs", "Add charts", "Ship CLI", "Pick a name"], lanes, 160.0, t,
+            { i => Msg.Set(c, s.picks[c] + (1 << (i * 8))) })
+    }
+}
+
+pub fn demo_code_block(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.code_block(mut v, "b", "app.blood", ["pub fn main() -> u8 {", "    provide { ui.WindowHost } {", "        ui.run(\"App\", 640.0, 480.0, State {}, draw, on)", "    }", "}"], 440.0, t, Msg.Noop)
+    }
+}
+
+pub fn demo_diff_viewer(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.diff_viewer(mut v, "d", ["  fn total(xs: [f32]) -> f32 {", "-     sum(xs)", "+     let sum = 0.0", "+     for x in xs { sum += x }", "  }"], 420.0, t)
+    }
+}
+
+pub fn demo_terminal_log(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.terminal_log(mut v, "l", ["$ plasma add line_chart", "added theme core chart_core line_chart", "$ blood test", "ok"], 420.0)
+    }
+}
+
+pub fn demo_description_list(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.description_list(mut v, "d", ["Plan", "Seats", "Renews"], ["Team", "12", "1 March"], 320.0, t)
+    }
+}
+
+pub fn demo_carousel(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.carousel(mut v, "k", ["Components", "Charts", "Icons"], ["Copy the source, own the code.", "Drawn with vector strokes.", "Stroke icons on a 24 grid."], s.picks[c], 320.0, t, { i => Msg.Set(c, i) })
+    }
+}
+
+pub fn demo_chat_bubble(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Fixed { pt: 320.0 }, gap: 6.0 }) { mut v =>
+        plasma.chat_bubble(mut v, "a", "Does it work on the web?", false, t)
+        plasma.chat_bubble(mut v, "b", "Same code, compiled to wasm.", true, t)
+    }
+}
+
+pub fn demo_chat(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.chat(mut v, "h", s.sent, s.texts[c], 340.0, t, { move x => Msg.Text(c, x) }, Msg.Send(c))
+    }
+}
+
+pub fn demo_activity_feed(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.activity_feed(mut v, "f", ["Ada Lovelace", "Alan Turing", "Grace Hopper"], ["merged a pull request", "opened an issue", "released v0.1.0"], ["2 minutes ago", "1 hour ago", "Yesterday"], 320.0, t)
+    }
+}
+
+pub fn demo_pricing_card(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("c", ui.Box { w: .Hug, gap: 12.0 }) { mut v =>
+        plasma.pricing_card(mut v, "a", "Free", "$0", ["All components", "All charts"], false, t, Msg.Noop)
+        plasma.pricing_card(mut v, "b", "Team", "$12", ["Shared themes", "Priority fixes"], true, t, Msg.Noop)
+    }
+}
+
+pub fn demo_leaderboard(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v =>
+        plasma.leaderboard(mut v, "l", ["Grace", "Ada", "Barbara", "Alan"], [1204.0, 702.0, 421.0, 88.0], 320.0, t)
+    }
+}
+
+pub fn demo_countdown(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug }) { mut v => plasma.countdown(mut v, "n", 273905, t) }
+}
+
+pub fn demo_animated_number(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.col("c", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+        plasma.animated_number(mut v, "n", 1200 + s.picks[c].to_i64() * 875, "$", t)
+        plasma.button(mut v, "b", "Add sale", t, .Outline, .Sm, Msg.Set(c, s.picks[c] + 1))
+    }
+}

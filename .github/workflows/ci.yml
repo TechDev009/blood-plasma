@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blood
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang lld
+          curl -fsSL -o "$RUNNER_TEMP/install.sh" https://raw.githubusercontent.com/anomalyco/blood/v0.0.24/tools/install/install.sh
+          sh "$RUNNER_TEMP/install.sh" --version 0.0.24
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          echo "BLOOD_WASM_LD=$(command -v wasm-ld || ls /usr/lib/llvm-*/bin/wasm-ld | head -1)" >> "$GITHUB_ENV"
+      - name: Generated files are current
+        run: |
+          sh scripts/gen-icons.sh
+          python3 scripts/gen.py
+          git diff --exit-code
+      - run: blood pkg fetch
+      - run: blood check
+      - run: blood test registry gallery cli
+      - run: sh scripts/build-site.sh

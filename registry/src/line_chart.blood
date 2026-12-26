@@ -1,0 +1,36 @@
+/// @component line_chart | Charts | One or more series as lines or smooth curves.
+/// @needs theme core chart_core
+namespace plasma
+
+/// `values` holds `series` rows of `labels.len()` points each.
+pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], values: [f32], series: u64, smooth: bool, width: f32, height: f32, t: Theme) {
+    let n = labels.len()
+    if n == 0 || series == 0 || values.len() < n * series { return }
+    let max = nice_max(peak(values))
+    let tips: Vec<str> = []
+    for i in 0..n {
+        let tip = labels[i].clone()
+        for s in 0..series { tip.push("  ${number_text(values[s * n + i])}") }
+        tips.push(move tip)
+    }
+    chart_frame(mut v, key, labels, tips, max, width, height, t) { ctx =>
+        let step = width / n.to_f32()
+        for s in 0..series {
+            let color = t.series(s)
+            let style = line_style(2.0, color)
+            for i in 0..n {
+                let p = ui.canvas.Pt.new(step * (i.to_f32() + 0.5), height - (height - 4.0) * values[s * n + i] / max - 2.0)
+                if i + 1 < n {
+                    let q = ui.canvas.Pt.new(step * (i.to_f32() + 1.5), height - (height - 4.0) * values[s * n + i + 1] / max - 2.0)
+                    if smooth {
+                        let mid = (p.x + q.x) * 0.5
+                        ctx.cubic_bezier(p, ui.canvas.Pt.new(mid, p.y), ui.canvas.Pt.new(mid, q.y), q, style)
+                    } else {
+                        ctx.line(p, q, style)
+                    }
+                }
+                if !smooth { dot(mut ctx, p, 6.0, color) }
+            }
+        }
+    }
+}

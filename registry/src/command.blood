@@ -1,0 +1,16 @@
+/// @component command | Overlays | Command palette with search and keyboard shortcut.
+/// @needs theme core icon input dialog button icon_button combobox dropdown_menu
+namespace plasma
+
+pub fn command<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, commands: [str], query: str, t: Theme, move close: Msg, send: |move str| -> Msg, on_run: |u64| -> Msg) {
+    modal_layer(mut v, key, .Start, .Center, 80.0, close.clone()) { mut v =>
+        let panel = surface(mut v, t, 8.0)
+        v.col("panel", ui.Box { w: .Fixed { pt: 440.0 }, gap: 6.0, style: panel }) { mut v =>
+            input(mut v, "query", "Type a command", query, 422.0, t, send)
+            for i in 0..commands.len() {
+                if !matches(commands[i], query) { continue }
+                v.row_ix(i, ui.Box {}) { mut v => menu_item(mut v, "c", commands[i], "command", t, on_run(i)) }
+            }
+        }
+    }
+}

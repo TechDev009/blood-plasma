@@ -1,0 +1,14 @@
+/// @component speed_dial | Actions | A floating button that fans out into more actions.
+/// @needs theme core icon button icon_button fab
+namespace plasma
+
+pub fn speed_dial<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, names: [str], open: bool, t: Theme, move toggle_open: Msg, on_pick: |u64| -> Msg) {
+    v.col(key, ui.Box { w: .Fixed { pt: 48.0 }, gap: 8.0, align: .Center }) { mut v =>
+        if open {
+            for i in 0..names.len() {
+                v.row_ix(i, ui.Box { w: .Hug }) { mut v => icon_button(mut v, "a", names[i], t, .Secondary, on_pick(i)) }
+            }
+        }
+        fab(mut v, "main", if open { "x" } else { "plus" }, t, toggle_open.clone())
+    }
+}

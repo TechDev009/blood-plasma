@@ -1,0 +1,12 @@
+/// @component badge | Data display | Small status label.
+/// @needs theme core icon button
+namespace plasma
+
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, text: str, t: Theme, variant: Variant) {
+    let (bg, fg, border) = variant_colors(t, variant)
+    let st = v.style(ui.Style { bg: .Some(bg), border: .Some(border), border_w: 1.0, radius: 10.0, pad: ui.Insets.xy(8.0, 2.0) })
+    v.row(key, ui.Box { w: .Hug, justify: .Center, style: st }) { mut v =>
+        let ts = ink(mut v, 11.0, ui.FACE_SEMIBOLD, fg)
+        v.text("t", text, ts)
+    }
+}

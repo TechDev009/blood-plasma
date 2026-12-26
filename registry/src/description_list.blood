@@ -1,0 +1,17 @@
+/// @component description_list | Data display | Term and value pairs.
+/// @needs theme core separator
+namespace plasma
+
+pub fn description_list<Msg>(mut v: ui.View<Msg>, key: str, terms: [str], values: [str], width: f32, t: Theme) {
+    v.col(key, ui.Box { w: .Fixed { pt: width } }) { mut v =>
+        for i in 0..terms.len() {
+            v.col_ix(i, ui.Box {}) { mut v =>
+                v.row("pair", ui.Box { h: .Fixed { pt: 32.0 }, align: .Center, justify: .SpaceBetween }) { mut v =>
+                    muted(mut v, "term", terms[i], t)
+                    body(mut v, "value", values[i], t)
+                }
+                separator(mut v, "line", t)
+            }
+        }
+    }
+}
