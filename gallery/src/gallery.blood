@@ -42,7 +42,7 @@ priv fn side(mut v: ui.View<Msg>, s: State, t: plasma.Theme) {
     let st = v.style(ui.Style { bg: .Some(t.card), border: .Some(t.border), border_w: 1.0, pad: ui.Insets.all(8.0) })
     v.col("side", ui.Box { w: .Fixed { pt: 220.0 }, h: .Fill, gap: 6.0, style: st }) { mut v =>
         v.row("head", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-            plasma.strong(mut v, "brand", "Plasma", t)
+            plasma.strong(mut v, "brand", "Blood Plasma", t)
             plasma.icon_button(mut v, "light", if s.light { "moon" } else { "sun" }, t, .Ghost, Msg.Light)
         }
         v.scroll("list", ui.Box { h: .Fill }) { mut v =>
@@ -74,12 +74,12 @@ pub fn main() -> u8 {
                 s.page = number(args[i + 1])
             }
         }
-        if !shot { return ui.run("Plasma", 1100.0, 760.0, move s, draw, on) }
+        if !shot { return ui.run("Blood Plasma", 1100.0, 760.0, move s, draw, on) }
         // Overlays are only worth a picture when they are open.
         if s.page < DEMO_COUNT && demo_category(s.page) == "Overlays" { s.flags[s.page] = 1 }
-        if s.page >= DEMO_COUNT { return ui.run("Plasma", 1180.0, 1160.0, move s, draw, on) }
+        if s.page >= DEMO_COUNT { return ui.run("Blood Plasma", 1180.0, 1160.0, move s, draw, on) }
         if s.page < DEMO_COUNT && (demo_name(s.page) == "toast" || demo_name(s.page) == "menubar") { s.picks[s.page] = 1 }
-        ui.run("Plasma", 600.0, 400.0, move s, draw, on)
+        ui.run("Blood Plasma", 600.0, 400.0, move s, draw, on)
     }
 }
 

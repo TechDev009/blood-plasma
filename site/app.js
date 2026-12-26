@@ -86,7 +86,7 @@ function stage(layout, label) {
 const blockStage = block => stage(room => {
   const cols = room >= 1000 ? 3 : room >= 640 ? 2 : 1
   return { page: demoCount + block(), width: DESIGN[cols], height: BLOCKS[block()].heights[cols], cols }
-}, 'Live screen built from Plasma components')
+}, 'Live screen built from Blood Plasma components')
 
 const TALL = { icons: 540, calendar: 420, date_picker: 420, chart_core: 360 }
 const demoStage = c => stage(room => {
@@ -306,7 +306,7 @@ function docs() {
   const step = (heading, ...content) => [h('h2', { textContent: heading }), content]
   return withSide(null,
     h('div', { className: 'page-head' }, h('h1', { textContent: 'Get started' }), h('p', { textContent: 'Needs Blood 0.0.24. Blood is pre-alpha, so pin that version.' })),
-    step('1. Build the CLI', code('git clone https://github.com/TechDev009/blood-ui-lib.git\ncd blood-ui-lib\nblood build cli.main -o ~/.blood/bin/plasma', 'shell')),
+    step('1. Build the CLI', code('git clone https://github.com/TechDev009/blood-plasma.git\ncd blood-plasma\nblood build cli.main -o ~/.blood/bin/plasma', 'shell')),
     step('2. Add components to your app', code('cd my-app\nplasma add button card line_chart', 'shell'),
       h('p', { textContent: 'Sources land in ./plasma as a local package, with everything they need. Existing files are kept unless you pass --force.' })),
     step('3. Depend on it', code('Package {\n    name: "my-app"\n    entry: "my-app.main"\n    deps: [\n        Dep { name: "plasma", source: .Path { path: "plasma" } }\n        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }\n    ]\n}', 'package.blood'), code('blood pkg lock', 'shell')),

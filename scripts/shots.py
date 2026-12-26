@@ -60,7 +60,7 @@ def social(dashboard):
     card.paste(preview, (100, 262))
     draw = ImageDraw.Draw(card)
     font = "/System/Library/Fonts/Helvetica.ttc"
-    draw.text((100, 70), "Plasma", font=ImageFont.truetype(font, 76, index=1), fill=(250, 250, 250))
+    draw.text((100, 70), "Blood Plasma", font=ImageFont.truetype(font, 76, index=1), fill=(250, 250, 250))
     draw.text((100, 170), "Copy-in UI components and charts for Blood", font=ImageFont.truetype(font, 34), fill=(229, 72, 77))
     card.save(root / "site/social.png", optimize=True)
 

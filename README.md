@@ -1,22 +1,22 @@
 <div align="center">
 
-# Plasma
+# Blood Plasma
 
 **Copy-in UI components, charts and icons for the [Blood](https://github.com/anomalyco/blood) language.**
 
 One source, native desktop and WebAssembly. You own the code.
 
-[![CI](https://github.com/TechDev009/blood-ui-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/TechDev009/blood-ui-lib/actions/workflows/ci.yml)
+[![CI](https://github.com/TechDev009/blood-plasma/actions/workflows/ci.yml/badge.svg)](https://github.com/TechDev009/blood-plasma/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-e5484d)](LICENSE)
 [![Blood 0.0.24](https://img.shields.io/badge/blood-0.0.24-e5484d)](https://github.com/anomalyco/blood)
 
-[Live site](https://techdev009.github.io/blood-ui-lib/) · [Components](#components) · [Quick start](#quick-start) · [Contributing](CONTRIBUTING.md)
+[Live site](https://techdev009.github.io/blood-plasma/) · [Components](#components) · [Quick start](#quick-start) · [Contributing](CONTRIBUTING.md)
 
-<img src="docs/dashboard.png" alt="A dashboard built from Plasma components: sidebar, stat cards, area chart, donut chart, data table and activity feed">
+<img src="docs/dashboard.png" alt="A dashboard built from Blood Plasma components: sidebar, stat cards, area chart, donut chart, data table and activity feed">
 
 </div>
 
-## Why Plasma
+## Why Blood Plasma
 
 - **You own it.** `plasma add` copies plain `.blood` files into your project. Change anything.
 - **Broad.** 122 components, including 23 chart types, plus 203 stroke icons.
@@ -24,7 +24,7 @@ One source, native desktop and WebAssembly. You own the code.
 - **Two targets.** The same code renders natively through `ui` and in the browser through `ui.web`.
 - **Controlled.** You keep the state and handle the messages. No hidden stores.
 
-Blood is pre-alpha and so is Plasma. Pin **Blood 0.0.24**.
+Blood is pre-alpha and so is Blood Plasma. Pin **Blood 0.0.24**.
 
 ## Quick start
 
@@ -37,8 +37,8 @@ export PATH="$HOME/.blood/bin:$PATH"
 ```
 
 ```sh
-git clone https://github.com/TechDev009/blood-ui-lib.git
-cd blood-ui-lib
+git clone https://github.com/TechDev009/blood-plasma.git
+cd blood-plasma
 blood pkg fetch
 blood build cli.main -o ~/.blood/bin/plasma
 ```
@@ -196,4 +196,4 @@ The website deploys with [pages.yml](.github/workflows/pages.yml): set the repos
 
 [MIT](LICENSE). The website bundles the browser host from Blood's `ui.web` package under Blood's MIT license.
 
-Plasma is an independent project and is not affiliated with Anomaly.
+Blood Plasma is an independent project and is not affiliated with Anomaly.

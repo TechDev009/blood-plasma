@@ -99,7 +99,7 @@ pub fn demo_alert(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
 
 pub fn demo_banner(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
     v.col("c", ui.Box { w: .Fixed { pt: 480.0 } }) { mut v =>
-        plasma.banner(mut v, "b", "sparkles", "Plasma charts are here.", "Explore", t, Msg.Noop)
+        plasma.banner(mut v, "b", "sparkles", "Blood Plasma charts are here.", "Explore", t, Msg.Noop)
     }
 }
 

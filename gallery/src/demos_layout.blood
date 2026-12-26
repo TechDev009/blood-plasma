@@ -11,7 +11,7 @@ pub fn demo_card(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
 
 pub fn demo_separator(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
     v.col("c", ui.Box { w: .Fixed { pt: 260.0 }, gap: 10.0 }) { mut v =>
-        plasma.strong(mut v, "a", "Plasma", t)
+        plasma.strong(mut v, "a", "Blood Plasma", t)
         plasma.separator(mut v, "s", t)
         plasma.muted(mut v, "b", "Components for Blood.", t)
     }
@@ -58,7 +58,7 @@ pub fn demo_sidebar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
 
 pub fn demo_navbar(s: State, c: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
     v.col("c", ui.Box { w: .Fixed { pt: 560.0 } }) { mut v =>
-        plasma.navbar(mut v, "n", "Plasma", ["Docs", "Blocks", "Charts"], s.picks[c], "Sign in", t, { i => Msg.Set(c, i) }, Msg.Noop)
+        plasma.navbar(mut v, "n", "Blood Plasma", ["Docs", "Blocks", "Charts"], s.picks[c], "Sign in", t, { i => Msg.Set(c, i) }, Msg.Noop)
     }
 }
 
