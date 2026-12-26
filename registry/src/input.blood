@@ -17,7 +17,7 @@ pub fn field_style<Msg>(mut v: ui.View<Msg>, t: Theme, invalid: bool) -> ui.Styl
 /// A frameless text field that fills its parent and shows `label` while empty.
 pub fn bare_input<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, inset: f32, t: Theme, send: |move str| -> Msg) {
     v.stack(key, ui.Box { h: .Fixed { pt: 32.0 } }) { mut v =>
-        if value.is_empty() {
+        if t.draw_hints && value.is_empty() {
             let pad = v.style(ui.Style { pad: ui.Insets { left: inset } })
             v.row("hint", ui.Box { h: .Fixed { pt: 32.0 }, align: .Center, style: pad }) { mut v => muted(mut v, "t", label, t) }
         }

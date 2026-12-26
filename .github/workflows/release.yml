@@ -1,0 +1,44 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            name: plasma-linux-x86_64
+          - os: macos-15
+            name: plasma-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blood
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update && sudo apt-get install -y clang lld; fi
+          curl -fsSL -o "$RUNNER_TEMP/install.sh" https://raw.githubusercontent.com/anomalyco/blood/v0.0.24/tools/install/install.sh
+          sh "$RUNNER_TEMP/install.sh" --version 0.0.24
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - run: blood pkg fetch
+      - run: blood build cli.main -o ${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: bin
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" bin/* --repo "$GITHUB_REPOSITORY" --generate-notes

@@ -15,5 +15,5 @@ grep -q 'ink.rect(x, y, w, h)' dist/js/render.js || { echo "render.js changed: u
 sed -i.bak 's/ink\.rect(x, y, w, h)/ink.rect(x - size, y, w + 2 * size, h)/' dist/js/render.js
 rm dist/js/render.js.bak
 printf 'These files come from pkg/ui/web in https://github.com/anomalyco/blood (MIT License,\nCopyright the Blood authors), with the text clip widened by scripts/build-site.sh.\n' > dist/js/NOTICE.txt
-cp site/* dist/
+cp -R site/. dist/
 echo "site built in dist/"

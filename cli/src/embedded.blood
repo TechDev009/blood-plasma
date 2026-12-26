@@ -5049,7 +5049,7 @@ priv fn source_62(mut out: str) {
 ")
     out.push("    v.stack(key, ui.Box { h: .Fixed { pt: 32.0 } }) { mut v =>
 ")
-    out.push("        if value.is_empty() {
+    out.push("        if t.draw_hints && value.is_empty() {
 ")
     out.push("            let pad = v.style(ui.Style { pad: ui.Insets { left: inset } })
 ")
@@ -7379,6 +7379,10 @@ priv fn source_115(mut out: str) {
     out.push("    pub dark: bool
 ")
     out.push("    pub radius: f32 = 8.0
+")
+    out.push("    /// Set on hosts that do not paint a field's placeholder (`ui.web`), so inputs draw it.
+")
+    out.push("    pub draw_hints: bool = false
 ")
     out.push("    pub bg: ui.Color
 ")

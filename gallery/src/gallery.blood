@@ -12,7 +12,9 @@ pub fn theme_of(s: State) -> plasma.Theme {
         8 => .Violet
         _ => .Zinc
     }
-    plasma.Theme.of(palette, !s.light)
+    let t = plasma.Theme.of(palette, !s.light)
+    t.draw_hints = s.web
+    t
 }
 
 /// The whole app: a sidebar and one demo, or only the demo when embedded in the website.
@@ -20,6 +22,12 @@ pub fn draw(s: State, mut v: ui.View<Msg>) {
     let t = theme_of(s)
     let root = v.style(ui.Style { bg: .Some(t.bg), color: .Some(t.fg) })
     v.row("root", ui.Box { h: .Fill, style: root }) { mut v =>
+        if s.single && s.page >= DEMO_COUNT {
+            v.col("block", ui.Box { w: .Fill, h: .Fill, align: .Center, style: v.style(ui.Style { pad: ui.Insets.all(16.0) }) }) { mut v =>
+                block(s, s.page - DEMO_COUNT, mut v, t)
+            }
+            return
+        }
         if !s.single { side(mut v, s, t) }
         let pad = v.style(ui.Style { pad: ui.Insets.all(16.0) })
         v.stack("stage", ui.Box { w: .Fill, h: .Fill, style: pad }) { mut v =>
@@ -50,6 +58,36 @@ priv fn side(mut v: ui.View<Msg>, s: State, t: plasma.Theme) {
     }
 }
 
+/// With `--shot <page>` the window holds that one page, for website previews:
+/// `gallery --shot 3 [--light] --headless-render out.png`.
 pub fn main() -> u8 {
-    provide { ui.WindowHost } { ui.run("Plasma", 1100.0, 760.0, State.new(), draw, on) }
+    provide { std.sys.Host, ui.WindowHost } {
+        let args = std.os.args()
+        let s = State.new()
+        s.palette = 3
+        let shot = false
+        for i in 0..args.len() {
+            if args[i] == "--light" { s.light = true }
+            if args[i] == "--shot" && i + 1 < args.len() {
+                shot = true
+                s.single = true
+                s.page = number(args[i + 1])
+            }
+        }
+        if !shot { return ui.run("Plasma", 1100.0, 760.0, move s, draw, on) }
+        // Overlays are only worth a picture when they are open.
+        if s.page < DEMO_COUNT && demo_category(s.page) == "Overlays" { s.flags[s.page] = 1 }
+        if s.page >= DEMO_COUNT { return ui.run("Plasma", 1180.0, 1160.0, move s, draw, on) }
+        if s.page < DEMO_COUNT && (demo_name(s.page) == "toast" || demo_name(s.page) == "menubar") { s.picks[s.page] = 1 }
+        ui.run("Plasma", 600.0, 400.0, move s, draw, on)
+    }
+}
+
+priv fn number(text: str) -> u64 {
+    let n: u64 = 0
+    for i in 0..text.len() {
+        let digit = text.byte(i)
+        if digit >= 48 && digit <= 57 { n = n * 10 + (digit - 48).to_u64() }
+    }
+    n
 }

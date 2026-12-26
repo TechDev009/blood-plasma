@@ -10,6 +10,8 @@ pub enum Palette { Zinc, Slate, Stone, Crimson, Rose, Orange, Emerald, Blue, Vio
 pub struct Theme {
     pub dark: bool
     pub radius: f32 = 8.0
+    /// Set on hosts that do not paint a field's placeholder (`ui.web`), so inputs draw it.
+    pub draw_hints: bool = false
     pub bg: ui.Color
     pub fg: ui.Color
     pub card: ui.Color

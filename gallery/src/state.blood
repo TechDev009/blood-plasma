@@ -6,6 +6,10 @@ pub struct State {
     pub light: bool = false
     pub single: bool = false
     pub palette: u64 = 0
+    /// Columns a block has room for.
+    pub cols: u64 = 3
+    /// Running in the browser.
+    pub web: bool = false
     pub picks: Vec<u64> = []
     pub flags: Vec<u64> = []
     pub xs: Vec<f32> = []
@@ -34,7 +38,8 @@ pub enum Msg {
 
 pub fn State.new() -> State {
     let s = State {}
-    for _ in 0..DEMO_COUNT {
+    // Blocks use the slots after the demos.
+    for _ in 0..DEMO_COUNT + 16 {
         s.picks.push(0)
         s.flags.push(0)
         s.xs.push(0.35)

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+cli/src/embedded.blood linguist-generated
+gallery/src/catalog.blood linguist-generated

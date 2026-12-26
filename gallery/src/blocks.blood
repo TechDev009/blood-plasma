@@ -1,0 +1,241 @@
+namespace gallery
+
+// Full screens composed from the registry, shown live on the website.
+// Block `b` is page `DEMO_COUNT + b`. Each keeps its state in slots from `DEMO_COUNT`.
+
+pub const BLOCK_COUNT: u64 = 3
+
+/// Card width in the showcase and chart wall.
+priv const COL: f32 = 372.0
+
+pub fn block(s: State, b: u64, mut v: ui.View<Msg>, t: plasma.Theme) {
+    match b {
+        0 => showcase(s, mut v, t)
+        1 => dashboard(s, mut v, t)
+        _ => chart_wall(s, mut v, t)
+    }
+}
+
+priv fn showcase(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("showcase", ui.Box { w: .Hug, gap: 16.0, align: .Start }) { mut v =>
+        v.col("a", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+            revenue(mut v, t, COL)
+            team(mut v, t)
+            preferences(s, mut v, t)
+        }
+        if s.cols > 1 {
+            v.col("b", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+                account(s, mut v, t)
+                traffic(mut v, t, COL)
+                goals(s, mut v, t)
+            }
+        }
+        if s.cols > 2 {
+            v.col("c", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+                schedule(s, mut v, t)
+                support(s, mut v, t)
+            }
+        }
+    }
+}
+
+priv fn revenue(mut v: ui.View<Msg>, t: plasma.Theme, width: f32) {
+    plasma.card(mut v, "revenue", "", "", .Fixed { pt: width }, t) { mut v =>
+        v.row("head", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
+            plasma.muted(mut v, "title", "Total revenue", t)
+            plasma.badge(mut v, "delta", "+20.1%", t, .Secondary)
+        }
+        plasma.heading(mut v, "value", "$45,231.89", t)
+        plasma.area_chart(mut v, "chart", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"], [40.0, 62.0, 55.0, 91.0, 72.0, 110.0, 138.0], width - 80.0, 140.0, t)
+    }
+}
+
+priv fn team(mut v: ui.View<Msg>, t: plasma.Theme) {
+    plasma.card(mut v, "team", "Team", "People with access to this project.", .Fixed { pt: COL }, t) { mut v =>
+        let names = ["Ada Lovelace", "Alan Turing", "Grace Hopper"]
+        let mails = ["ada@example.com", "alan@example.com", "grace@example.com"]
+        let roles = ["Owner", "Editor", "Viewer"]
+        for i in 0..3u64 {
+            v.row_ix(i, ui.Box { gap: 10.0, align: .Center, justify: .SpaceBetween }) { mut v =>
+                v.row("who", ui.Box { w: .Hug, gap: 10.0, align: .Center }) { mut v =>
+                    plasma.avatar(mut v, "avatar", names[i], 32.0, t)
+                    v.col("text", ui.Box { w: .Hug, gap: 2.0 }) { mut v =>
+                        plasma.strong(mut v, "name", names[i], t)
+                        plasma.muted(mut v, "mail", mails[i], t)
+                    }
+                }
+                plasma.badge(mut v, "role", roles[i], t, .Outline)
+            }
+        }
+    }
+}
+
+priv fn preferences(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT
+    plasma.card(mut v, "preferences", "Notifications", "Choose what reaches you.", .Fixed { pt: COL }, t) { mut v =>
+        // Bits of `picks` hold what was turned off, so everything starts on except the last.
+        let labels = ["Deploy results", "Review requests", "Weekly digest"]
+        let starts = [true, true, false]
+        for i in 0..3u64 {
+            v.row_ix(i, ui.Box {}) { mut v =>
+                let flipped = s.picks[c] & (1 << i) != 0
+                let next = if flipped { s.picks[c] - (1 << i) } else { s.picks[c] + (1 << i) }
+                plasma.switch(mut v, "s", labels[i], starts[i] != flipped, t, Msg.Set(c, next))
+            }
+        }
+    }
+}
+
+priv fn account(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT + 1
+    let d = DEMO_COUNT + 2
+    plasma.card(mut v, "account", "Create an account", "Start a workspace in under a minute.", .Fixed { pt: COL }, t) { mut v =>
+        plasma.input(mut v, "name", "Full name", s.texts[c], COL - 38.0, t, { move x => Msg.Text(c, x) })
+        plasma.input(mut v, "mail", "Email", s.texts[d], COL - 38.0, t, { move x => Msg.Text(d, x) })
+        plasma.segmented_control(mut v, "plan", ["Hobby", "Pro", "Team"], s.picks[c], t, { i => Msg.Set(c, i) })
+        plasma.checkbox(mut v, "terms", "I agree to the terms", s.flags[c] != 0, t, Msg.Flip(c))
+        plasma.button(mut v, "go", "Create account", t, .Primary, .Md, Msg.Noop)
+    }
+}
+
+priv fn traffic(mut v: ui.View<Msg>, t: plasma.Theme, width: f32) {
+    plasma.card(mut v, "traffic", "Traffic sources", "Last 30 days.", .Fixed { pt: width }, t) { mut v =>
+        plasma.donut_chart(mut v, "donut", ["Direct", "Search", "Social", "Email"], [42.0, 31.0, 17.0, 10.0], 150.0, t)
+    }
+}
+
+priv fn goals(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT + 3
+    let level = s.xs[c]
+    plasma.card(mut v, "goals", "Sprint goal", "Drag to update progress.", .Fixed { pt: COL }, t) { mut v =>
+        plasma.progress(mut v, "bar", level, COL - 38.0, t.primary, t)
+        plasma.slider(mut v, "slider", level, COL - 38.0, t, { x => Msg.Float(c, x) })
+        plasma.muted(mut v, "n", "${(level * 100.0).to_u64()}% of 40 story points", t)
+    }
+}
+
+priv fn schedule(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT + 4
+    plasma.card(mut v, "schedule", "Schedule", "Pick the first day of the sprint.", .Fixed { pt: COL }, t) { mut v =>
+        v.col("wrap", ui.Box { align: .Center }) { mut v =>
+            let day = if s.picks[c] == 0 { 12 } else { s.picks[c].to_i64() }
+            plasma.calendar(mut v, "cal", 2027, 1, day, day + 4, t, { _ => Msg.Noop }, { x => Msg.Set(c, x.to_u64()) })
+        }
+    }
+}
+
+priv fn support(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT + 5
+    plasma.card(mut v, "support", "Support", "Type a reply and press Enter.", .Fixed { pt: COL }, t) { mut v =>
+        plasma.chat(mut v, "chat", s.sent, s.texts[c], COL - 38.0, t, { move x => Msg.Text(c, x) }, Msg.Send(c))
+    }
+}
+
+priv fn dashboard(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    let c = DEMO_COUNT + 8
+    let wide = s.cols > 2
+    let main: f32 = if wide { 934.0 } else if s.cols == 2 { 760.0 } else { COL }
+    v.row("dashboard", ui.Box { w: .Hug, gap: 16.0, align: .Start }) { mut v =>
+        if wide {
+            plasma.sidebar(mut v, "nav", "Acme Cloud", ["home", "bar-chart", "users", "inbox", "settings"], ["Overview", "Analytics", "Customers", "Inbox", "Settings"], s.picks[c], 200.0, t, { i => Msg.Set(c, i) })
+        }
+        v.col("main", ui.Box { w: .Fixed { pt: main }, gap: 12.0 }) { mut v =>
+            plasma.page_header(mut v, "header", "Overview", "Monday, 4 January", "New report", t, Msg.Noop)
+            metrics(s, mut v, t, main)
+            let left: f32 = main * 0.62 - 6.0
+            let right: f32 = main - left - 12.0
+            if wide {
+                v.row("charts", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v =>
+                    revenue(mut v, t, left)
+                    traffic(mut v, t, right)
+                }
+            } else {
+                revenue(mut v, t, main)
+                traffic(mut v, t, main)
+            }
+            if wide {
+                v.row("lists", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v =>
+                    plasma.card(mut v, "customers", "Customers", "Sort, filter and select.", .Fixed { pt: left }, t) { mut v =>
+                        plasma.data_table(mut v, "table", ["Name", "Plan", "Spend"], [
+                            "Ada Lovelace", "Team", "$1204", "Alan Turing", "Pro", "$421", "Grace Hopper", "Team", "$980",
+                            "Barbara Liskov", "Pro", "$317", "Ken Thompson", "Hobby", "$56", "Margaret H", "Team", "$702",
+                        ], [220.0, 130.0, 120.0], "", s.table, t, { e => Msg.Table(e) })
+                    }
+                    activity(mut v, t, right)
+                }
+            } else {
+                activity(mut v, t, main)
+            }
+        }
+    }
+}
+
+priv fn metrics(s: State, mut v: ui.View<Msg>, t: plasma.Theme, main: f32) {
+    let across: u64 = if s.cols > 2 { 4 } else if s.cols == 2 { 2 } else { 1 }
+    let width = (main - 12.0 * (across - 1).to_f32()) / across.to_f32()
+    let titles = ["Revenue", "Subscriptions", "Active now", "Churn"]
+    let values = ["$45,231", "2,350", "573", "2.4%"]
+    let changes: [f32; 4] = [20.1, 18.3, 9.6, -4.3]
+    for r in 0..4 / across {
+        v.row_ix(r, ui.Box { w: .Hug, gap: 12.0 }) { mut v =>
+            for k in 0..across {
+                let i = r * across + k
+                let history: [f32; 7] = if i == 3 { [9.0, 8.0, 8.0, 6.0, 7.0, 4.0, 3.0] } else { [3.0, 5.0, 4.0, 8.0, 7.0, 11.0, 13.0] }
+                v.col_ix(k, ui.Box { w: .Hug }) { mut v => plasma.stat_card(mut v, "stat", titles[i], values[i], changes[i], history, width, t) }
+            }
+        }
+    }
+}
+
+priv fn activity(mut v: ui.View<Msg>, t: plasma.Theme, width: f32) {
+    plasma.card(mut v, "activity", "Activity", "What the team shipped.", .Fixed { pt: width }, t) { mut v =>
+        plasma.activity_feed(mut v, "feed", ["Ada Lovelace", "Alan Turing", "Grace Hopper", "Barbara Liskov"], ["merged a pull request", "opened an issue", "released v0.1.0", "invited a teammate"], ["2 minutes ago", "1 hour ago", "Yesterday", "Monday"], width - 38.0, t)
+    }
+}
+
+priv fn chart_wall(s: State, mut v: ui.View<Msg>, t: plasma.Theme) {
+    v.row("charts", ui.Box { w: .Hug, gap: 16.0, align: .Start }) { mut v =>
+        v.col("a", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+            plasma.card(mut v, "bar", "Bar", "Desktop and mobile.", .Fixed { pt: COL }, t) { mut v =>
+                plasma.bar_chart(mut v, "c", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [186.0, 80.0, 305.0, 200.0, 237.0, 120.0, 73.0, 190.0, 209.0, 130.0, 214.0, 140.0], 2, false, COL - 80.0, 170.0, t)
+            }
+            plasma.card(mut v, "radar", "Radar", "Two series.", .Fixed { pt: COL }, t) { mut v =>
+                plasma.radar_chart(mut v, "c", ["Speed", "Safety", "Docs", "Tools", "Ports", "Size"], [90.0, 80.0, 45.0, 60.0, 55.0, 70.0, 60.0, 70.0, 85.0, 80.0, 75.0, 40.0], 2, ["Blood", "Other"], 210.0, t)
+            }
+            plasma.card(mut v, "funnel", "Funnel", "Visit to paid.", .Fixed { pt: COL }, t) { mut v =>
+                plasma.funnel_chart(mut v, "c", ["Visits", "Signups", "Trials", "Paid"], [5000.0, 2600.0, 1400.0, 620.0], COL - 38.0, t)
+            }
+        }
+        if s.cols > 1 {
+            v.col("b", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+                plasma.card(mut v, "line", "Line", "Smooth, two series.", .Fixed { pt: COL }, t) { mut v =>
+                    plasma.line_chart(mut v, "c", ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], [186.0, 80.0, 305.0, 200.0, 237.0, 120.0, 73.0, 190.0, 209.0, 130.0, 214.0, 140.0], 2, true, COL - 80.0, 170.0, t)
+                }
+                plasma.card(mut v, "treemap", "Treemap", "Lines by folder.", .Fixed { pt: COL }, t) { mut v =>
+                    plasma.treemap(mut v, "c", ["std", "pkg", "compiler", "docs", "bench", "tools"], [420.0, 310.0, 280.0, 120.0, 80.0, 45.0], COL - 38.0, 210.0, t)
+                }
+                plasma.card(mut v, "sankey", "Sankey", "Where visitors go.", .Fixed { pt: COL }, t) { mut v =>
+                    plasma.sankey_chart(mut v, "c", ["Search", "Social", "Direct"], ["Signup", "Bounce"], [0, 0, 1, 1, 2, 2], [0, 1, 0, 1, 0, 1], [40.0, 25.0, 15.0, 30.0, 22.0, 8.0], COL - 38.0, 200.0, t)
+                }
+            }
+        }
+        if s.cols > 2 {
+            v.col("c", ui.Box { w: .Fixed { pt: COL }, gap: 16.0 }) { mut v =>
+                plasma.card(mut v, "candle", "Candlestick", "One week.", .Fixed { pt: COL }, t) { mut v =>
+                    plasma.candlestick_chart(mut v, "c", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], [
+                        40.0, 52.0, 36.0, 48.0, 48.0, 61.0, 45.0, 58.0, 58.0, 63.0, 49.0, 51.0, 51.0, 57.0, 42.0, 45.0,
+                        45.0, 68.0, 44.0, 66.0, 66.0, 74.0, 60.0, 70.0, 70.0, 79.0, 65.0, 76.0,
+                    ], COL - 80.0, 170.0, t)
+                }
+                plasma.card(mut v, "gauge", "Gauge", "CPU load.", .Fixed { pt: COL }, t) { mut v =>
+                    v.col("wrap", ui.Box { align: .Center }) { mut v => plasma.gauge_chart(mut v, "c", 68.0, 100.0, "percent", 210.0, t) }
+                }
+                plasma.card(mut v, "heat", "Heatmap", "Commits by hour.", .Fixed { pt: COL }, t) { mut v =>
+                    let values: Vec<f32> = []
+                    for i in 0..40u64 { values.push(((i * 13 + 5) % 17).to_f32()) }
+                    plasma.heatmap(mut v, "c", ["Mon", "Tue", "Wed", "Thu", "Fri"], ["9", "10", "11", "12", "13", "14", "15", "16"], values, 32.0, t)
+                }
+            }
+        }
+    }
+}

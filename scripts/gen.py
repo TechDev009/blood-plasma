@@ -92,4 +92,18 @@ catalog = [{"name": c["name"], "category": c["category"], "description": c["desc
            for c in sorted(comps, key=lambda c: (ORDER.index(c["category"]), c["name"]))]
 icons = [line.split("|") for line in (root / "scripts/icons.txt").read_text().split("\n") if "|" in line]
 (root / "site/catalog.json").write_text(json.dumps({"components": catalog, "icons": icons}))
+# The README lists every component; CI's freshness check keeps it honest.
+HELPERS = {"theme", "core", "chart_core", "icons"}
+rows = ["| Category | Components |", "|---|---|"]
+for category in ORDER:
+    found = sorted(c["name"] for c in comps if c["category"] == category and c["name"] not in HELPERS)
+    if found:
+        links = ", ".join(f"[{n}](registry/src/{n}.blood)" for n in found)
+        rows.append(f"| {category} ({len(found)}) | {links} |")
+readme = root / "README.md"
+text, count = re.subn(r"(<!-- components:start -->\n).*?(<!-- components:end -->)",
+                      lambda m: m.group(1) + "\n".join(rows) + "\n" + m.group(2), readme.read_text(), flags=re.S)
+assert count == 1, "README.md: component markers missing"
+readme.write_text(text)
+
 print(f"{len(comps)} components, {len(shown)} demos, {len(icons)} icons")

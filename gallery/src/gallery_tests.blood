@@ -50,3 +50,24 @@ test "the full app renders with its sidebar" {
     let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
     assert w.slab.v.decl.len() > 200
 }
+
+test "every block renders at one, two and three columns" {
+    for b in 0..BLOCK_COUNT {
+        for cols in 1..4u64 {
+            let s = State.new()
+            s.single = true
+            s.page = DEMO_COUNT + b
+            s.cols = cols
+            let w = ui.Scene.open<Msg>(8192, 1180.0, 1100.0)
+            let sh = ui.FakeShell {}
+            let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+            assert w.slab.v.decl.len() > 40
+            let bad = ""
+            for found in ui.lint_layout(w, ui.LayoutLintConfig {}) {
+                if found.rule is .CanvasOverflow || found.rule is .DuplicateSiblingKey { bad.push("block ${b}: ${found.detail}\n") }
+            }
+            dbg(bad.clone())
+            assert bad.is_empty()
+        }
+    }
+}

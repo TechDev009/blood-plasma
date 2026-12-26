@@ -1,0 +1,85 @@
+/* Hallmark · tokens · genre: modern-minimal · theme: custom (Plasma)
+ * Paper matches the canvas the components paint, so live screens sit flush on the page. */
+:root {
+  color-scheme: dark;
+  --color-paper: oklch(14.1% 0.005 285.8);
+  --color-paper-2: oklch(17.4% 0.006 285.8);
+  --color-paper-3: oklch(22% 0.006 286);
+  --color-ink: oklch(98.5% 0 0);
+  --color-ink-2: oklch(73% 0.015 286);
+  --color-ink-3: oklch(58% 0.015 286);
+  --color-rule: oklch(27.4% 0.006 286);
+  --color-rule-2: oklch(37% 0.013 286);
+  --color-accent: oklch(62.6% 0.193 23);
+  --color-accent-ink: oklch(100% 0 0);
+  --color-focus: oklch(70% 0.17 23);
+  --color-scrim: oklch(8% 0.004 286 / 0.72);
+  --color-code-keyword: oklch(74% 0.14 20);
+  --color-code-string: oklch(78% 0.13 155);
+  --color-code-number: oklch(80% 0.12 75);
+  --color-code-type: oklch(76% 0.11 250);
+  --shadow-lift: 0 24px 60px -28px oklch(0% 0 0 / 0.8);
+
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+  --space-3xl: 7rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2.125rem;
+  --text-display: clamp(2.5rem, 0.9rem + 5.6vw, 4.75rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-short: 160ms;
+  --radius-input: 8px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: oklch(100% 0 0);
+  --color-paper-2: oklch(98.5% 0.001 286);
+  --color-paper-3: oklch(96.7% 0.001 286);
+  --color-ink: oklch(14.1% 0.005 285.8);
+  --color-ink-2: oklch(44% 0.017 286);
+  --color-ink-3: oklch(55.2% 0.016 286);
+  --color-rule: oklch(92% 0.004 286);
+  --color-rule-2: oklch(84% 0.006 286);
+  --color-accent: oklch(51% 0.19 22);
+  --color-focus: oklch(55% 0.2 22);
+  --color-scrim: oklch(40% 0.01 286 / 0.35);
+  --color-code-keyword: oklch(50% 0.19 20);
+  --color-code-string: oklch(48% 0.12 155);
+  --color-code-number: oklch(52% 0.12 65);
+  --color-code-type: oklch(48% 0.14 255);
+  --shadow-lift: 0 24px 60px -32px oklch(40% 0.02 286 / 0.35);
+}
+
+:root[data-palette="0"] { --color-accent: var(--color-ink); --color-accent-ink: var(--color-paper); --color-focus: var(--color-ink-2); }
+:root[data-palette="4"] { --color-accent: oklch(58.6% 0.222 17.6); --color-focus: var(--color-accent); }
+:root[data-palette="5"] { --color-accent: oklch(64.6% 0.194 41); --color-focus: var(--color-accent); }
+:root[data-palette="6"] { --color-accent: oklch(59.6% 0.127 163); --color-focus: var(--color-accent); }
+:root[data-palette="7"] { --color-accent: oklch(58% 0.2 263); --color-focus: var(--color-accent); }
+:root[data-palette="8"] { --color-accent: oklch(58% 0.23 293); --color-focus: var(--color-accent); }
+
+.swatch[data-swatch="3"] { --swatch: oklch(62.6% 0.193 23); }
+.swatch[data-swatch="4"] { --swatch: oklch(58.6% 0.222 17.6); }
+.swatch[data-swatch="5"] { --swatch: oklch(64.6% 0.194 41); }
+.swatch[data-swatch="6"] { --swatch: oklch(59.6% 0.127 163); }
+.swatch[data-swatch="7"] { --swatch: oklch(54.6% 0.215 263); }
+.swatch[data-swatch="8"] { --swatch: oklch(54.1% 0.247 293); }
+.swatch[data-swatch="0"] { --swatch: var(--color-ink); }
